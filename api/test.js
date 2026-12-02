@@ -10,10 +10,14 @@ import { storeKind } from '../lib/store.js';
 import {
   N, DURATION_MS, DEFAULT_SETTINGS, getSettings, rollKey, sameName, newAttempt, finalize,
   loadAttempt, getAttempt, putAttempt, dropAttempt, putProgress, getRoll, claimRoll, setRoll,
-  resultFor, isExpired,
+  resultFor, isExpired, meritList,
 } from '../lib/attempts.js';
 
-export const GET = handle(async () => {
+export const GET = handle(async request => {
+  const url = new URL(request.url);
+  if (url.searchParams.get('ranks') === '1') {
+    return json({ title: TEST.title, total: N, updatedAt: Date.now(), ranks: await meritList() });
+  }
   let s = DEFAULT_SETTINGS, storageError = null;
   try { s = await getSettings(); } catch (e) { storageError = e.message; }
   return json({

@@ -106,6 +106,13 @@ button.mini{min-height:34px;padding:0 12px;font-size:13px;margin-bottom:10px;whi
 .okmsg{background:var(--okbg);border-radius:8px;padding:10px 12px;font-weight:600;font-size:15px}
 .warnbox{margin:12px 0;padding:12px 14px;border-radius:10px;border:1.5px solid var(--red);background:var(--badbg);font-weight:700;font-size:15px;line-height:1.55}
 .warnbox p{margin:0}.warnbox p+p{margin-top:6px}
+.rkwrap{max-height:56vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin:12px 0}
+.rktbl{width:100%;border-collapse:collapse;font-size:15px}
+.rktbl th,.rktbl td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left}
+.rktbl th{background:var(--bg);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);position:sticky;top:0}
+.rktbl td:first-child,.rktbl th:first-child{width:70px;font-weight:700}
+.rktbl td:last-child,.rktbl th:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.rktbl tr:last-child td{border-bottom:0}
 .flt{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}
 .flt button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .rv{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;background:var(--panel)}
@@ -172,6 +179,10 @@ button.mini{min-height:34px;padding:0 12px;font-size:13px;margin-bottom:10px;whi
     <span><i class="b an"></i>Answered</span>
     <span><i class="b mk"></i>Marked for review</span>
     <span><i class="b am"></i>Answered &amp; marked</span>
+   </div>
+   <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+    <button id="bRanks" type="button" class="pri">See Ranks</button>
+    <span style="font-size:13px;color:var(--mute)">Live test merit list (Name &amp; Score)</span>
    </div>
   </div>
   <div class="card">
@@ -292,6 +303,25 @@ button.mini{min-height:34px;padding:0 12px;font-size:13px;margin-bottom:10px;whi
   <h2 id="bT" style="font-size:22px">Submitting…</h2>
   <p id="bMsg" style="color:var(--mute)">Sending your answers. Please keep this page open.</p>
   <div style="display:flex;justify-content:flex-end"><button id="bRetry" class="pri hidden" type="button">Try again</button></div>
+ </div>
+</div>
+
+<div class="modal hidden" id="mRanks" role="dialog" aria-modal="true" aria-labelledby="rkT">
+ <div class="card" style="max-width:540px">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center">
+   <div><h2 id="rkT" style="font-size:22px">Test Merit List</h2><div id="rkMeta" style="font-size:13px;color:var(--mute)">Loading…</div></div>
+   <div style="display:flex;gap:8px">
+    <button id="rkRef" type="button" class="mini" style="margin:0">Refresh</button>
+    <button id="rkX" type="button" class="mini" style="margin:0" aria-label="Close merit list">✕</button>
+   </div>
+  </div>
+  <div class="rkwrap">
+   <table class="rktbl">
+    <thead><tr><th>Rank</th><th>Name</th><th>Score</th></tr></thead>
+    <tbody id="rkRows"><tr><td colspan="3" style="text-align:center;color:var(--mute);padding:24px">Loading merit list…</td></tr></tbody>
+   </table>
+  </div>
+  <div style="display:flex;justify-content:flex-end"><button id="rkClose" type="button">Close</button></div>
  </div>
 </div>
 
@@ -507,6 +537,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     if (M) { M.closeModal($('mConf')); M.closeDrawer($('side')); }
     else { $('mConf').classList.add('hidden'); $('side').classList.remove('open'); }
+    closeRanks();
     return;
   }
   if ($('vExam').classList.contains('hidden') || !$('mConf').classList.contains('hidden') || !$('mBusy').classList.contains('hidden')) return;
@@ -599,6 +630,44 @@ $('rAgain').addEventListener('click', () => {
   rFilter = 'all'; for (const x of $('rFlt').children) x.classList.toggle('on', x.dataset.f === 'all');
   boot();
 });
+
+let rkTimer = null, rkFirst = true;
+async function loadRanks() {
+  try {
+    const r = await fetch('/api/test?ranks=1', { cache: 'no-store' });
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    const list = d.ranks || [];
+    const tm = new Date(d.updatedAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    $('rkMeta').textContent = `Live · ${list.length} submitted · Updated ${tm}`;
+    $('rkRows').innerHTML = list.length
+      ? list.map(x => `<tr><td>#${x.rank}</td><td>${esc(x.name)}</td><td>${esc(x.score)} / ${d.total}</td></tr>`).join('')
+      : '<tr><td colspan="3" style="text-align:center;color:var(--mute);padding:24px">No submitted tests yet.</td></tr>';
+    if (rkFirst && list.length) {
+      rkFirst = false;
+      M?.staggerIn('#rkRows tr', { y: 8, scale: 0.99, step: 0.02, limit: 15 });
+    }
+  } catch (e) {
+    $('rkMeta').textContent = 'Could not refresh right now. Retrying…';
+  }
+}
+function openRanks() {
+  rkFirst = true;
+  $('rkMeta').textContent = 'Live · Loading…';
+  if (M) M.openModal($('mRanks')); else $('mRanks').classList.remove('hidden');
+  loadRanks();
+  clearInterval(rkTimer);
+  rkTimer = setInterval(() => { if (document.visibilityState === 'visible') loadRanks(); }, 10000);
+}
+function closeRanks() {
+  clearInterval(rkTimer); rkTimer = null;
+  if (M) M.closeModal($('mRanks')); else $('mRanks').classList.add('hidden');
+}
+$('bRanks').addEventListener('click', openRanks);
+$('rkRef').addEventListener('click', loadRanks);
+$('rkX').addEventListener('click', closeRanks);
+$('rkClose').addEventListener('click', closeRanks);
+$('mRanks').addEventListener('click', e => { if (e.target === $('mRanks')) closeRanks(); });
 
 M?.animateHeader(document.querySelector('header.top'));
 M?.bindButtons('button');

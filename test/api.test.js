@@ -69,6 +69,11 @@ await test('submit scores on the server and is idempotent', async () => {
   assert.equal(again.body.result.score, 97.75);
   const late = await T({ action: 'save', attemptId: id, answers: Array(100).fill(0) });
   assert.equal(late.body.finished, true);
+  const rk = await (await testApi.GET(new Request('http://x/api/test?ranks=1'))).json();
+  assert.ok(rk.ranks.length >= 1);
+  const me = rk.ranks.find(x => x.name === 'Asha Verma' && x.score === 97.75);
+  assert.ok(me);
+  assert.deepEqual(Object.keys(me).sort(), ['name', 'rank', 'score']);
 });
 
 await test('reattempt is allowed by default: a finished student can start a fresh attempt', async () => {

@@ -128,6 +128,7 @@ td.nm{font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis}
  <div class="tiles" id="tiles"></div>
  <div class="tabs" role="tablist">
   <button type="button" class="on" data-tab="tRes">Results</button>
+  <button type="button" data-tab="tRank">Rank</button>
   <button type="button" data-tab="tAn">Question analysis</button>
   <button type="button" data-tab="tSet">Settings</button>
  </div>
@@ -147,6 +148,19 @@ td.nm{font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis}
   <div class="tbl"><table>
    <thead><tr id="thead"></tr></thead>
    <tbody id="tbody"></tbody>
+  </table></div>
+ </div>
+
+ <div id="tRank" class="hidden">
+  <div class="bar">
+   <input type="search" id="rkQ" placeholder="Search ranked student name or city…" aria-label="Search ranked students">
+   <select id="rkClass" aria-label="Filter ranks by city"></select>
+   <span class="grow"></span>
+   <span class="muted" id="rkCount"></span>
+  </div>
+  <div class="tbl"><table>
+   <thead><tr><th class="num">Rank</th><th>Name</th><th>City</th><th class="num">Score</th><th class="num">Accuracy</th><th class="num">Time</th><th>Status</th></tr></thead>
+   <tbody id="rkBody"></tbody>
   </table></div>
  </div>
 
@@ -306,13 +320,13 @@ function paint() {
   }
 
   const classes = [...new Set(D.attempts.map(classOf))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
-  for (const id of ['fClass', 'anClass']) {
+  for (const id of ['fClass', 'anClass', 'rkClass']) {
     const cur = $(id).value;
     $(id).innerHTML = '<option value="">All cities</option>' + classes.map(c => `<option${c === cur ? ' selected' : ''}>${esc(c)}</option>`).join('');
   }
   $('sOpen').checked = D.settings.open; $('sOne').checked = D.settings.oneAttempt; $('sRev').checked = D.settings.showReview;
   if (document.activeElement !== $('sCode')) $('sCode').value = D.settings.accessCode;
-  paintTable(); paintAnalysis();
+  paintTable(); paintRanks(); paintAnalysis();
   if (openId) openDetail(openId);
 }
 
@@ -349,6 +363,27 @@ $('thead').addEventListener('click', e => { const th = e.target.closest('[data-k
 for (const id of ['q', 'fClass', 'fStatus']) $(id).addEventListener('input', paintTable);
 $('tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); });
 $('tbody').addEventListener('keydown', e => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); } });
+
+function paintRanks() {
+  const R = ranks();
+  const q = $('rkQ').value.trim().toLowerCase(), c = $('rkClass').value;
+  const list = D.attempts.filter(done)
+    .sort((x, y) => (R[x.id] ?? 1e9) - (R[y.id] ?? 1e9) || x.timeTaken - y.timeTaken || x.startedAt - y.startedAt)
+    .filter(a => (!q || [a.name, a.city].some(x => String(x || '').toLowerCase().includes(q))) && (!c || classOf(a) === c));
+  $('rkCount').textContent = `${list.length} submitted student${list.length === 1 ? '' : 's'}`;
+  $('rkBody').innerHTML = list.map(a => `<tr data-id="${esc(a.id)}" tabindex="0">
+    <td class="num"><b>#${R[a.id]}</b></td>
+    <td class="nm" title="${esc(a.name)}">${esc(a.name)}</td>
+    <td>${esc(classOf(a))}</td>
+    <td class="num"><b>${esc(a.score)}</b> / ${D.test.total}</td>
+    <td class="num">${acc(a)}%</td>
+    <td class="num">${fmtT(a.timeTaken)}</td>
+    <td><span class="st ${a.status}">${stLabel[a.status]}</span>${a.late ? '<span class="st late">Late</span>' : ''}</td></tr>`
+  ).join('') || `<tr><td colspan="7" class="empty">${D.attempts.some(done) ? 'No ranked students match these filters.' : 'No submitted students yet.'}</td></tr>`;
+}
+for (const id of ['rkQ', 'rkClass']) $(id).addEventListener('input', paintRanks);
+$('rkBody').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); });
+$('rkBody').addEventListener('keydown', e => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); } });
 
 // ---------- detail ----------
 function openDetail(id) {
@@ -425,7 +460,7 @@ $('anSort').addEventListener('change', paintAnalysis); $('anClass').addEventList
 document.querySelector('.tabs').addEventListener('click', e => {
   const b = e.target.closest('[data-tab]'); if (!b) return;
   for (const x of document.querySelectorAll('.tabs button')) x.classList.toggle('on', x === b);
-  for (const id of ['tRes', 'tAn', 'tSet']) $(id).classList.toggle('hidden', id !== b.dataset.tab);
+  for (const id of ['tRes', 'tRank', 'tAn', 'tSet']) $(id).classList.toggle('hidden', id !== b.dataset.tab);
   M?.enterView($(b.dataset.tab), { y: 10 });
   if (b.dataset.tab === 'tAn') {
     for (const bar of $('anList').querySelectorAll('.meter i')) M?.animateBar(bar, bar.style.width);
@@ -464,6 +499,7 @@ $('bCsv').addEventListener('click', () => {
 M?.animateHeader(document.querySelector('header.top'));
 M?.bindButtons('button');
 M?.bindDelegatedPress($('tbody'), 'tr[data-id]');
+M?.bindDelegatedPress($('rkBody'), 'tr[data-id]');
 if (token) load().then(() => { show('main'); startAuto(); }).catch(e => logout(e.message)); else show('login');
 if (!token) $('pw').focus();
 })();
