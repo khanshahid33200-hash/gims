@@ -85,6 +85,7 @@ form input[type=text],form input[type=tel],form input[type=email]{width:100%;hei
 .sum span{display:flex;align-items:center;gap:6px}
 .sum i{width:14px;height:14px;border-radius:4px;flex:none}
 .palbtn{display:none}
+.mobacts{display:none;gap:8px;align-items:center}
 .drawerbg{display:none}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:50}
 .modal .card{max-width:440px;width:100%}
@@ -120,6 +121,7 @@ button.mini{min-height:34px;padding:0 12px;font-size:13px;margin-bottom:10px;whi
  .side.open .drawerbg{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:39}
  .grid{max-height:none}
  .palbtn{display:block}
+ .mobacts{display:flex;width:100%;justify-content:space-between}
  .who{flex-wrap:wrap}
  .side{order:-1}
  .score{grid-template-columns:minmax(0,1fr)}
@@ -225,7 +227,10 @@ button.mini{min-height:34px;padding:0 12px;font-size:13px;margin-bottom:10px;whi
      <div>Time left: <span class="timer" id="timer">--:--:--</span></div>
      <div class="sync" id="sync" role="status"></div>
     </div>
-    <button class="palbtn" id="bPal" type="button">Palette</button>
+    <div class="mobacts">
+     <button class="palbtn" id="bPal" type="button">Palette</button>
+     <button class="pri palbtn" id="bSubmitMob" type="button">Submit Test</button>
+    </div>
    </div>
    <div class="drawerbg" id="drawerbg"></div>
    <div class="pal" id="pal">
@@ -291,7 +296,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L = 'ABCD';
 const M = window.MotionUI;
-let T = null, Q = [], N = 0, SK = '', S = null, tick = null, saveTimer = null, dirty = false, submitting = false, lastQ = -1;
+let T = null, Q = [], N = 0, SK = '', S = null, tick = null, saveTimer = null, dirty = false, submitting = false, autoSubmittedOnClose = false, lastQ = -1;
 
 const store = {
   save() { try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) {} },
@@ -436,6 +441,22 @@ async function syncNow(keepalive) {
 setInterval(() => { if (dirty) syncNow(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow(true); });
 
+function submitOnClose() {
+  if (autoSubmittedOnClose || submitting || !S || S.result) return;
+  autoSubmittedOnClose = true;
+  clearTimeout(saveTimer);
+  dirty = false;
+  S.pendingSubmit = true;
+  store.save();
+  const payload = JSON.stringify({ action: 'submit', attemptId: S.attemptId, answers: S.ans });
+  const ok = navigator.sendBeacon && navigator.sendBeacon('/api/test', new Blob([payload], { type: 'application/json' }));
+  if (!ok) {
+    fetch('/api/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {});
+  }
+}
+window.addEventListener('pagehide', e => { if (!e.persisted) submitOnClose(); });
+window.addEventListener('beforeunload', submitOnClose);
+
 function attemptGone(msg) {
   clearInterval(tick); store.clear(); S = null;
   if (M) M.closeModal($('mBusy')); else $('mBusy').classList.add('hidden');
@@ -458,6 +479,7 @@ function runTimer() {
 function startExam() {
   const d = S.det;
   lastQ = -1;
+  autoSubmittedOnClose = false;
   $('whoName').textContent = d.name;
   $('whoSub').textContent = [d.city, d.phone].filter(Boolean).join(' · ');
   $('av').textContent = d.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
@@ -491,26 +513,33 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') go(S.cur - 1);
 });
 
-$('bSubmit').addEventListener('click', () => {
+function openSubmitConf() {
+  if (!S || S.result || submitting) return;
+  if (M) M.closeDrawer($('side')); else $('side').classList.remove('open');
   const a = S.ans.filter(x => x != null).length, m = S.mark.filter((x, i) => x && S.ans[i] == null).length;
   $('mTab').innerHTML = `<tr><td>Answered</td><td>${a}</td></tr><tr><td>Not answered</td><td>${N - a}</td></tr><tr><td>Marked, no answer</td><td>${m}</td></tr><tr><td>Time left</td><td>${esc($('timer').textContent)}</td></tr>`;
   if (M) M.openModal($('mConf')); else $('mConf').classList.remove('hidden');
   $('mNo').focus();
-});
+}
+$('bSubmit').addEventListener('click', openSubmitConf);
+$('bSubmitMob').addEventListener('click', openSubmitConf);
 $('mNo').addEventListener('click', () => M ? M.closeModal($('mConf')) : $('mConf').classList.add('hidden'));
-$('mYes').addEventListener('click', () => { if (M) M.closeModal($('mConf'), () => submit()); else { $('mConf').classList.add('hidden'); submit(); } });
+$('mYes').addEventListener('click', () => {
+  if (M) M.closeModal($('mConf')); else $('mConf').classList.add('hidden');
+  submit();
+});
 $('bRetry').addEventListener('click', () => submit());
 
 async function submit() {
   if (submitting || !S || S.result) return;
-  submitting = true; clearTimeout(saveTimer);
+  submitting = true; dirty = false; clearTimeout(saveTimer);
   S.pendingSubmit = true; store.save();
   if (M) M.openModal($('mBusy')); else $('mBusy').classList.remove('hidden');
   $('bRetry').classList.add('hidden');
   $('bT').textContent = 'Submitting…'; $('bMsg').textContent = 'Sending your answers. Please keep this page open.';
   for (let t = 0; t < 3; t++) {
     try {
-      const r = await api({ action: 'submit', attemptId: S.attemptId, answers: S.ans });
+      const r = await api({ action: 'submit', attemptId: S.attemptId, answers: S.ans }, { keepalive: true });
       clearInterval(tick);
       S.result = r.result; delete S.pendingSubmit; store.save();
       if (M) M.closeModal($('mBusy')); else $('mBusy').classList.add('hidden');
