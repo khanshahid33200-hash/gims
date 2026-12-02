@@ -96,6 +96,14 @@ td.nm{font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .rkatt{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--panel-hi);border:1px solid var(--line);font-size:13px}
 .rkatt.first{border-color:rgba(0,122,255,.32);background:var(--bluebg)}
 .rkatt button{min-height:28px;padding:0 10px;font-size:12px;border-radius:8px}
+.ansec{margin:16px 0 8px;font-size:15px;font-weight:800;color:#0f172a}
+.dist{display:grid;gap:8px;margin:10px 0 14px}
+.distrow{display:grid;grid-template-columns:86px minmax(0,1fr) 74px;gap:10px;align-items:center;font-size:13px;font-weight:600}
+.distbar{height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.distbar i{display:block;height:100%;border-radius:999px;background:var(--blue)}
+.antbl{max-height:240px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--soft);margin-bottom:12px}
+.antbl table{font-size:13px}
+.antbl th,.antbl td{padding:7px 10px}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .an{display:grid;gap:8px}
 .aq{background:var(--panel);backdrop-filter:blur(20px);border:1px solid var(--edge);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:44px minmax(0,1fr) 120px;gap:12px;align-items:center;cursor:pointer;box-shadow:var(--shadow-sm)}
@@ -136,6 +144,7 @@ td.nm{font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis}
  <div class="brand"><b id="hMark">LX</b><div>Admin panel<small id="hTest">Mock test</small></div></div>
  <div class="acts hidden" id="hActs">
   <span class="pill" id="hOpen"></span>
+  <button id="bAnalytics" type="button">Analytics</button>
   <button id="bRefresh" type="button">Refresh</button>
   <button id="bOut" type="button">Log out</button>
  </div>
@@ -254,6 +263,17 @@ td.nm{font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis}
  </div>
 </div>
 
+<div class="modal hidden" id="mAnalytics" role="dialog" aria-modal="true" aria-labelledby="anTitle">
+ <div class="card" style="max-width:880px">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+   <div><h2 id="anTitle" style="font-size:22px">Entire Test Analytics</h2><div class="muted" id="anSub">Unique students vs total test runs (including reattempts)</div></div>
+   <button type="button" id="anClose" aria-label="Close analytics">✕</button>
+  </div>
+  <div id="anBody"></div>
+  <div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" id="anClose2">Close</button></div>
+ </div>
+</div>
+
 <div class="toast hidden" id="toast" role="status"></div>
 
 <script src="/motion-ui.js"></script>
@@ -343,11 +363,14 @@ function paint() {
   $('stuLink').value = location.origin + '/';
 
   const uniqueRegistered = new Set(D.attempts.map(studentKey)).size;
-  const fin = D.attempts.filter(done), live = D.attempts.length - fin.length;
-  const avg = fin.length ? fin.reduce((s, a) => s + a.score, 0) / fin.length : 0;
-  const hi = fin.length ? Math.max(...fin.map(a => a.score)) : 0;
-  const avgAcc = fin.length ? Math.round(fin.reduce((s, a) => s + acc(a), 0) / fin.length) : 0;
-  $('tiles').innerHTML = [[uniqueRegistered, 'Students registered'], [fin.length, 'Finished'], [live, 'Writing now'], [fin.length ? avg.toFixed(1) : '–', 'Average score / ' + T.total], [fin.length ? hi : '–', 'Highest score'], [fin.length ? avgAcc + '%' : '–', 'Average accuracy']]
+  const groups = studentGroups();
+  const uniqueFinished = groups.length;
+  const uniqueFinAttempts = groups.map(g => g.first);
+  const live = new Set(D.attempts.filter(a => !done(a)).map(studentKey)).size;
+  const avg = uniqueFinAttempts.length ? uniqueFinAttempts.reduce((s, a) => s + a.score, 0) / uniqueFinAttempts.length : 0;
+  const hi = uniqueFinAttempts.length ? Math.max(...uniqueFinAttempts.map(a => a.score)) : 0;
+  const avgAcc = uniqueFinAttempts.length ? Math.round(uniqueFinAttempts.reduce((s, a) => s + acc(a), 0) / uniqueFinAttempts.length) : 0;
+  $('tiles').innerHTML = [[uniqueRegistered, 'Students registered'], [uniqueFinished, 'Finished'], [live, 'Writing now'], [uniqueFinAttempts.length ? avg.toFixed(1) : '–', 'Average score / ' + T.total], [uniqueFinAttempts.length ? hi : '–', 'Highest score'], [uniqueFinAttempts.length ? avgAcc + '%' : '–', 'Average accuracy']]
     .map(([v, t]) => `<div class="tile"><strong>${esc(v)}</strong><span>${esc(t)}</span></div>`).join('');
   if (firstPaint) {
     firstPaint = false;
@@ -362,6 +385,7 @@ function paint() {
   $('sOpen').checked = D.settings.open; $('sOne').checked = D.settings.oneAttempt; $('sRev').checked = D.settings.showReview;
   if (document.activeElement !== $('sCode')) $('sCode').value = D.settings.accessCode;
   paintTable(); paintRanks(); paintAnalysis();
+  if (!$('mAnalytics').classList.contains('hidden')) paintFullAnalytics();
   if (openId) openDetail(openId);
 }
 
@@ -500,7 +524,126 @@ function closeDetail() {
 }
 $('dClose').addEventListener('click', closeDetail); $('dClose2').addEventListener('click', closeDetail);
 $('mDet').addEventListener('click', e => { if (e.target === $('mDet')) closeDetail(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeDetail(); closeAnalytics(); } });
+
+// ---------- entire analytics ----------
+function paintFullAnalytics() {
+  const T = D.test;
+  const all = D.attempts;
+  const fin = all.filter(done);
+  const liveAttempts = all.length - fin.length;
+  const groups = studentGroups();
+  const allByStu = new Map();
+  for (const a of all) {
+    const k = studentKey(a);
+    let g = allByStu.get(k); if (!g) { g = []; allByStu.set(k, g); }
+    g.push(a);
+  }
+  const uniqueReg = allByStu.size;
+  const reattAll = [...allByStu.values()].filter(g => g.length > 1);
+  const reattFin = groups.filter(g => g.reattempted);
+  const extraRuns = all.length - uniqueReg;
+  const reattPct = uniqueReg ? Math.round((reattAll.length / uniqueReg) * 100) : 0;
+
+  const firsts = groups.map(g => g.first);
+  const scores = firsts.map(a => a.score).sort((x, y) => x - y);
+  const hi = scores.length ? scores[scores.length - 1] : null;
+  const lo = scores.length ? scores[0] : null;
+  const avg = scores.length ? (scores.reduce((s, v) => s + v, 0) / scores.length).toFixed(1) : '–';
+  const med = scores.length ? (scores.length % 2 ? scores[(scores.length - 1) >> 1] : ((scores[scores.length / 2 - 1] + scores[scores.length / 2]) / 2).toFixed(1)) : '–';
+  const avgAcc = firsts.length ? Math.round(firsts.reduce((s, a) => s + acc(a), 0) / firsts.length) + '%' : '–';
+  const avgTime = firsts.length ? fmtT(Math.round(firsts.reduce((s, a) => s + (a.timeTaken || 0), 0) / firsts.length)) : '–';
+  const submittedCnt = fin.filter(a => a.status === 'submitted').length;
+  const autoCnt = fin.filter(a => a.status === 'auto').length;
+  const lateCnt = fin.filter(a => a.late).length;
+
+  const kpis = [
+    ['Total times performed (all)', all.length],
+    ['Unique students registered', uniqueReg],
+    ['Unique students finished', groups.length],
+    ['Students who reattempted', `${reattAll.length} (${reattPct}%)`],
+    ['Total finished (incl. duplicates)', fin.length],
+    ['Extra reattempt runs', extraRuns],
+    ['Currently writing now', liveAttempts],
+    ['Submitted / Time over / Late', `${submittedCnt} / ${autoCnt} / ${lateCnt}`],
+    ['Highest / Lowest (1st att.)', hi != null ? `${hi} / ${lo}` : '–'],
+    ['Average / Median (1st att.)', `${avg} / ${med}`],
+    ['Average accuracy (1st att.)', avgAcc],
+    ['Average time taken', avgTime],
+  ];
+
+  const buckets = [
+    ['75% – 100%', '#16a34a', firsts.filter(a => (a.score / T.total) * 100 >= 75).length],
+    ['50% – 74%', '#007aff', firsts.filter(a => { const p = (a.score / T.total) * 100; return p >= 50 && p < 75; }).length],
+    ['25% – 49%', '#d97706', firsts.filter(a => { const p = (a.score / T.total) * 100; return p >= 25 && p < 50; }).length],
+    ['Below 25%', '#ef4444', firsts.filter(a => (a.score / T.total) * 100 < 25).length],
+  ];
+
+  const cityMap = new Map();
+  for (const g of allByStu.values()) {
+    const c = classOf(g[0]);
+    let row = cityMap.get(c);
+    if (!row) { row = { city: c, unique: 0, fin: 0, re: 0, runs: 0, scores: [] }; cityMap.set(c, row); }
+    row.unique++;
+    row.runs += g.length;
+    if (g.length > 1) row.re++;
+    const finG = g.filter(done).sort((x, y) => x.startedAt - y.startedAt);
+    if (finG.length) { row.fin++; row.scores.push(finG[0].score); }
+  }
+  const cityRows = [...cityMap.values()].sort((a, b) => b.unique - a.unique || a.city.localeCompare(b.city));
+
+  $('anSub').textContent = `${all.length} total test attempts across ${uniqueReg} unique students (${reattAll.length} students reattempted)`;
+  $('anBody').innerHTML = `
+    <div class="kv">${kpis.map(([k, v]) => `<div><span>${esc(k)}</span><strong>${esc(v)}</strong></div>`).join('')}</div>
+    <div class="ansec">Score Distribution (1st Attempt · ${groups.length} students)</div>
+    <div class="dist">${buckets.map(([lbl, col, cnt]) => {
+      const pct = groups.length ? Math.round((cnt / groups.length) * 100) : 0;
+      return `<div class="distrow"><span>${lbl}</span><div class="distbar"><i style="width:${pct}%;background:${col}"></i></div><span style="text-align:right">${cnt} (${pct}%)</span></div>`;
+    }).join('')}</div>
+    <div class="ansec">City-wise Breakdown (${cityRows.length})</div>
+    <div class="antbl"><table>
+      <thead><tr><th>City</th><th class="num">Unique</th><th class="num">Finished</th><th class="num">Reattempted</th><th class="num">Total Runs</th><th class="num">Top Score</th><th class="num">Avg Score</th></tr></thead>
+      <tbody>${cityRows.map(r => `<tr>
+        <td><b>${esc(r.city)}</b></td>
+        <td class="num">${r.unique}</td>
+        <td class="num">${r.fin}</td>
+        <td class="num">${r.re}</td>
+        <td class="num">${r.runs}</td>
+        <td class="num">${r.scores.length ? Math.max(...r.scores) : '–'}</td>
+        <td class="num">${r.scores.length ? (r.scores.reduce((s, v) => s + v, 0) / r.scores.length).toFixed(1) : '–'}</td>
+      </tr>`).join('') || '<tr><td colspan="7" class="empty">No data yet.</td></tr>'}</tbody>
+    </table></div>
+    <div class="ansec">Reattempted Students (${reattFin.length} finished reattempts)</div>
+    <div class="antbl"><table>
+      <thead><tr><th>Rank</th><th>Name</th><th>Mobile</th><th>City</th><th class="num">Attempts</th><th class="num">1st Score</th><th class="num">Latest Score</th></tr></thead>
+      <tbody id="anReBody">${reattFin.map(g => `<tr data-open-id="${esc(g.first.id)}" style="cursor:pointer">
+        <td><b>#${g.rank}</b></td>
+        <td class="nm">${esc(g.first.name)}</td>
+        <td>${esc(g.first.phone || '–')}</td>
+        <td>${esc(classOf(g.first))}</td>
+        <td class="num">${g.attempts.length}</td>
+        <td class="num"><b>${esc(g.first.score)}</b></td>
+        <td class="num">${esc(g.attempts[g.attempts.length - 1].score)}</td>
+      </tr>`).join('') || '<tr><td colspan="7" class="empty">No students have reattempted yet.</td></tr>'}</tbody>
+    </table></div>`;
+  for (const bar of $('anBody').querySelectorAll('.distbar i')) M?.animateBar(bar, bar.style.width);
+}
+function openAnalytics() {
+  if (!D) return;
+  paintFullAnalytics();
+  if (M) M.openModal($('mAnalytics')); else $('mAnalytics').classList.remove('hidden');
+}
+function closeAnalytics() {
+  if (M) M.closeModal($('mAnalytics')); else $('mAnalytics').classList.add('hidden');
+}
+$('bAnalytics').addEventListener('click', openAnalytics);
+$('anClose').addEventListener('click', closeAnalytics);
+$('anClose2').addEventListener('click', closeAnalytics);
+$('mAnalytics').addEventListener('click', e => {
+  if (e.target === $('mAnalytics')) { closeAnalytics(); return; }
+  const tr = e.target.closest('tr[data-open-id]');
+  if (tr) { closeAnalytics(); openDetail(tr.dataset.openId); }
+});
 $('dDel').addEventListener('click', async () => {
   const a = D.attempts.find(x => x.id === openId); if (!a) return;
   if (!confirm(`Delete the result of ${a.name} (${a.phone})? They will be able to take the test again.`)) return;
