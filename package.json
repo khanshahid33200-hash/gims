@@ -1,0 +1,19 @@
+{
+  "name": "school-mock-test",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "node dev-server.js",
+    "build": "node scripts/build.mjs",
+    "test": "node test/api.test.js"
+  },
+  "dependencies": {
+    "motion": "^14.14.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

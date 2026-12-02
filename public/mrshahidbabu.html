@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock Test Admin</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1f4f9;--panel:#fff;--ink:#14202e;--mute:#5b6878;--line:#dbe1ea;--soft:#f6f8fb;--blue:#1f5fbf;--blue2:#3a86d8;--cyan:#13b3d6;
+--green:#2e9e2e;--red:#d9481c;--amber:#b7791f;--purple:#7d4fc4;--okbg:rgba(46,158,46,.14);--badbg:rgba(217,72,28,.14);--ambg:rgba(183,121,31,.15);--bluebg:rgba(31,95,191,.1)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--panel:#131c2e;--ink:#e6ecf5;--mute:#9aa8bb;--line:#26324a;--soft:#17223a;--bluebg:rgba(58,134,216,.18)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.15;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--panel);padding:0 14px;font-weight:600;white-space:nowrap}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+input[type=text],input[type=email],input[type=password],input[type=search],select{height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:0 10px;font-size:15px}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.danger{border-color:var(--red);color:var(--red)}
+.hidden{display:none!important}
+header.top{background:linear-gradient(180deg,var(--blue2),var(--blue));color:#fff;padding:10px max(3vw,14px);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font:800 18px "Red Hat Display",sans-serif;display:flex;align-items:center;gap:10px}
+.brand b{background:#fff;color:var(--blue);border-radius:50%;width:32px;height:32px;display:grid;place-items:center;font-size:13px;flex:none}
+.brand small{font:600 13px "Red Hat Text",sans-serif;opacity:.85;display:block}
+header .acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+header button{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;padding:3px 10px;font-size:13px;font-weight:700}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.pill.on{background:#e8f7e8;color:#1d7a1d}.pill.off{background:#fde9e3;color:#b23a14}
+.wrap{max-width:1280px;margin:0 auto;padding:18px max(3vw,14px) 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.login{max-width:380px;margin:10vh auto 0}
+.login label{display:block;font-weight:600;margin:14px 0 6px}
+.login input{width:100%;height:46px}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+.banner{border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:14px;background:var(--ambg);border:1px solid rgba(183,121,31,.35)}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tile strong{display:block;font:800 26px "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums}
+.tile span{font-size:13px;color:var(--mute)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mute);min-height:44px}
+.tabs button.on{color:var(--blue);border-bottom-color:var(--blue)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar input[type=search]{flex:1 1 220px}
+.bar .grow{flex:1}
+.muted{color:var(--mute);font-size:13px}
+.tbl{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{background:var(--soft);font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--mute);position:sticky;top:0;cursor:pointer;user-select:none}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+th .ar{opacity:.6;margin-left:3px}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft)}
+td.nm{font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.st{font-size:12px;font-weight:700;border-radius:20px;padding:2px 9px;display:inline-block}
+.st.submitted{background:var(--okbg);color:var(--green)}
+.st.auto{background:var(--bluebg);color:var(--blue2)}
+.st.in_progress{background:var(--ambg);color:var(--amber)}
+.st.late{background:var(--badbg);color:var(--red);margin-left:4px}
+.empty{padding:30px;text-align:center;color:var(--mute)}
+.an{display:grid;gap:8px}
+.aq{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:44px minmax(0,1fr) 120px;gap:12px;align-items:center;cursor:pointer}
+.aq .n{font:800 16px "Red Hat Display",sans-serif;color:var(--mute)}
+.aq .t{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:4px}
+.meter i{display:block;height:100%}
+.aq .pc{font:800 18px "Red Hat Display",sans-serif;text-align:right}
+.aq.open .t{-webkit-line-clamp:unset}
+.aq .det{grid-column:2/4;font-size:14px}
+.aq .det div{display:flex;justify-content:space-between;gap:10px;padding:3px 8px;border-radius:6px}
+.aq .det .ok{background:var(--okbg);font-weight:600}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.sw{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.sw:last-of-type{border-bottom:0}
+.sw input[type=checkbox]{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--blue)}
+.sw b{display:block}
+.link{display:flex;gap:8px;margin-top:8px}
+.link input{flex:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:14px;z-index:50}
+.modal .card{max-width:760px;width:100%;max-height:92vh;overflow:auto}
+.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+.kv div{background:var(--soft);border-radius:8px;padding:8px 10px}
+.kv span{display:block;font-size:12px;color:var(--mute)}
+.kv strong{font-variant-numeric:tabular-nums}
+.qg{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:10px 0}
+.qg div{border-radius:5px;text-align:center;font-size:12px;font-weight:700;padding:5px 0;background:var(--soft);color:var(--mute)}
+.qg .r{background:var(--green);color:#fff}.qg .w{background:var(--red);color:#fff}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:5px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#14202e;color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;z-index:60}
+@media(max-width:1000px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.set{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.qg{grid-template-columns:repeat(5,minmax(0,1fr))}.aq{grid-template-columns:36px minmax(0,1fr) 70px}.brand{font-size:15px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><b id="hMark">LX</b><div>Admin panel<small id="hTest">Mock test</small></div></div>
+ <div class="acts hidden" id="hActs">
+  <span class="pill" id="hOpen"></span>
+  <button id="bRefresh" type="button">Refresh</button>
+  <button id="bOut" type="button">Log out</button>
+ </div>
+</header>
+
+<!-- LOGIN -->
+<section id="vLogin" class="wrap hidden">
+ <form class="card login" id="fLogin">
+  <h1 style="font-size:24px">Teacher login</h1>
+  <p class="muted" style="margin:6px 0 0">See student details and results.</p>
+  <label for="em">Email</label>
+  <input id="em" type="email" autocomplete="username" required>
+  <label for="pw">Password</label>
+  <input id="pw" type="password" autocomplete="current-password" required>
+  <div class="err" id="lErr" role="alert"></div>
+  <button class="pri" type="submit" id="bLogin" style="width:100%;min-height:46px">Log in</button>
+ </form>
+</section>
+
+<!-- MAIN -->
+<section id="vMain" class="wrap hidden">
+ <div class="banner hidden" id="storeBanner"></div>
+ <div class="tiles" id="tiles"></div>
+ <div class="tabs" role="tablist">
+  <button type="button" class="on" data-tab="tRes">Results</button>
+  <button type="button" data-tab="tAn">Question analysis</button>
+  <button type="button" data-tab="tSet">Settings</button>
+ </div>
+
+ <div id="tRes">
+  <div class="bar">
+   <input type="search" id="q" placeholder="Search name, mobile, email or city…" aria-label="Search students">
+   <select id="fClass" aria-label="Filter by city"></select>
+   <select id="fStatus" aria-label="Filter by status">
+    <option value="">All statuses</option>
+    <option value="done">Finished</option>
+    <option value="in_progress">In progress</option>
+   </select>
+   <button id="bCsv" type="button" class="pri">Download Excel (CSV)</button>
+  </div>
+  <div class="bar"><span class="muted" id="count"></span><span class="grow"></span><label class="muted"><input type="checkbox" id="auto" checked> Auto-refresh every 30 s</label></div>
+  <div class="tbl"><table>
+   <thead><tr id="thead"></tr></thead>
+   <tbody id="tbody"></tbody>
+  </table></div>
+ </div>
+
+ <div id="tAn" class="hidden">
+  <div class="bar"><span class="muted" id="anInfo"></span><span class="grow"></span>
+   <select id="anSort" aria-label="Sort questions"><option value="hard">Hardest first</option><option value="num">Question order</option></select>
+   <select id="anClass" aria-label="Filter analysis by city"></select>
+  </div>
+  <div class="an" id="anList"></div>
+ </div>
+
+ <div id="tSet" class="hidden">
+  <div class="set">
+   <form class="card" id="fSet">
+    <h2 style="font-size:20px;margin-bottom:6px">Test settings</h2>
+    <label class="sw"><input type="checkbox" id="sOpen"><span><b>Test is open</b><span class="muted">Students can start the test. Students already writing can always finish.</span></span></label>
+    <label class="sw"><input type="checkbox" id="sOne"><span><b>One attempt per student</b><span class="muted">A mobile number can take the test only once. Delete their result to let them retake.</span></span></label>
+    <label class="sw"><input type="checkbox" id="sRev"><span><b>Show answers after submitting</b><span class="muted">Students see the correct answers for every question on their result page.</span></span></label>
+    <div class="sw" style="display:block">
+     <label for="sCode"><b>Access code</b></label>
+     <span class="muted">Leave empty for no code. If set, students must type it to start, so only your students can enter.</span>
+     <input id="sCode" type="text" maxlength="40" autocomplete="off" style="width:100%;margin-top:8px" placeholder="e.g. LX2026">
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;margin-top:12px"><button class="pri" type="submit">Save settings</button><span class="muted" id="setMsg" role="status"></span></div>
+   </form>
+   <div style="display:grid;gap:16px">
+    <div class="card">
+     <h2 style="font-size:20px">Student link</h2>
+     <p class="muted" style="margin:6px 0 0">Share this with your students (WhatsApp group, notice board).</p>
+     <div class="link"><input type="text" id="stuLink" readonly aria-label="Student link"><button type="button" id="bCopy">Copy</button></div>
+    </div>
+    <div class="card">
+     <h2 style="font-size:20px">Data</h2>
+     <p class="muted" style="margin:6px 0 10px" id="storeInfo"></p>
+     <h3 style="font-size:16px;color:var(--red)">Clear all results</h3>
+     <p class="muted" style="margin:4px 0 8px">Deletes every student registration and score, for example before a new batch. Download the CSV first. This can't be undone.</p>
+     <div class="link"><input type="text" id="clrTxt" placeholder="Type DELETE" aria-label="Type DELETE to confirm"><button type="button" class="danger" id="bClr">Clear all</button></div>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<div class="modal hidden" id="mDet" role="dialog" aria-modal="true" aria-labelledby="dName">
+ <div class="card">
+  <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+   <div><h2 id="dName" style="font-size:22px"></h2><div class="muted" id="dSub"></div></div>
+   <button type="button" id="dClose" aria-label="Close">✕</button>
+  </div>
+  <div class="kv" id="dKv"></div>
+  <div class="legend"><span><i style="background:var(--green)"></i>Correct</span><span><i style="background:var(--red)"></i>Wrong</span><span><i style="background:var(--soft);border:1px solid var(--line)"></i>Not answered</span></div>
+  <div class="qg" id="dGrid"></div>
+  <p class="muted" id="dNote" style="margin:4px 0 12px">Each box shows the student's answer letter.</p>
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+   <button type="button" class="danger" id="dDel">Delete this result</button>
+   <button type="button" id="dClose2">Close</button>
+  </div>
+ </div>
+</div>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script src="/motion-ui.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = 'ABCD', TK = 'mt_admin_token';
+const M = window.MotionUI;
+let token = null, D = null, sortKey = 'started', sortDir = -1, autoT = null, openId = null, firstPaint = true;
+try { token = sessionStorage.getItem(TK); } catch (e) {}
+
+const show = v => {
+  $('vLogin').classList.toggle('hidden', v !== 'login');
+  $('vMain').classList.toggle('hidden', v !== 'main');
+  $('hActs').classList.toggle('hidden', v !== 'main');
+  M?.enterView($(v === 'login' ? 'vLogin' : 'vMain'));
+};
+function toast(t) {
+  if (M) { M.showToast($('toast'), t); return; }
+  const el = $('toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+
+async function api(body) {
+  const r = await fetch('/api/admin', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) });
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (r.status === 401 && body.action !== 'login') { logout(j.error); throw new Error(j.error); }
+  if (!r.ok) throw new Error(j.error || 'Server error (' + r.status + ')');
+  return j;
+}
+function logout(msg) {
+  token = null; try { sessionStorage.removeItem(TK); } catch (e) {}
+  clearInterval(autoT); show('login'); $('lErr').textContent = msg || ''; $('pw').value = ''; ($('em').value ? $('pw') : $('em')).focus();
+}
+
+$('fLogin').addEventListener('submit', async e => {
+  e.preventDefault(); $('lErr').textContent = ''; $('bLogin').disabled = true;
+  try {
+    const r = await api({ action: 'login', email: $('em').value, password: $('pw').value });
+    token = r.token; try { sessionStorage.setItem(TK, token); } catch (e) {}
+    await load(); show('main'); startAuto();
+  } catch (err) { $('lErr').textContent = err.message; }
+  finally { $('bLogin').disabled = false; }
+});
+$('bOut').addEventListener('click', () => logout());
+$('bRefresh').addEventListener('click', async () => { await load(); toast('Updated'); });
+
+async function load() {
+  try { D = await api({ action: 'data' }); }
+  catch (e) { if (token) toast(e.message); throw e; }
+  paint();
+}
+function startAuto() { clearInterval(autoT); autoT = setInterval(() => { if ($('auto').checked && document.visibilityState === 'visible' && !openId) load().catch(() => {}); }, 30000); }
+
+// ---------- helpers ----------
+const done = a => a.status !== 'in_progress';
+const fmtT = ms => { if (ms == null) return '–'; const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+const fmtD = t => t ? new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '–';
+const classOf = a => a.city || '–'; // grouping/filter key: the student's city
+const acc = a => a.correct + a.wrong ? Math.round(a.correct / (a.correct + a.wrong) * 100) : 0;
+const stLabel = { submitted: 'Submitted', auto: 'Time over', in_progress: 'Writing now' };
+function ranks() {
+  const f = D.attempts.filter(done).sort((x, y) => y.score - x.score || x.timeTaken - y.timeTaken);
+  const m = {}; f.forEach((a, i) => { m[a.id] = i > 0 && a.score === f[i - 1].score ? m[f[i - 1].id] : i + 1; });
+  return m;
+}
+function filtered() {
+  const q = $('q').value.trim().toLowerCase(), c = $('fClass').value, s = $('fStatus').value;
+  return D.attempts.filter(a =>
+    (!q || [a.name, a.phone, a.email, a.city].some(x => String(x || '').toLowerCase().includes(q))) &&
+    (!c || classOf(a) === c) &&
+    (!s || (s === 'done' ? done(a) : a.status === s)));
+}
+
+// ---------- paint ----------
+function paint() {
+  const T = D.test;
+  document.title = 'Admin · ' + T.title;
+  $('hMark').textContent = T.brandMark; $('hTest').textContent = T.title;
+  $('hOpen').className = 'pill ' + (D.settings.open ? 'on' : 'off');
+  $('hOpen').textContent = D.settings.open ? 'Test open' : 'Test closed';
+  const sb = $('storeBanner');
+  sb.classList.toggle('hidden', D.storage === 'redis');
+  sb.textContent = D.storage === 'file' ? 'Testing mode: results are saved in a local file on this computer. After deploying to Vercel, connect Upstash Redis so results are stored online.' : '';
+  $('storeInfo').textContent = D.storage === 'redis' ? 'Results are stored online in Upstash Redis.' : 'Results are stored in a local test file (.data/db.json).';
+  $('stuLink').value = location.origin + '/';
+
+  const fin = D.attempts.filter(done), live = D.attempts.length - fin.length;
+  const avg = fin.length ? fin.reduce((s, a) => s + a.score, 0) / fin.length : 0;
+  const hi = fin.length ? Math.max(...fin.map(a => a.score)) : 0;
+  const avgAcc = fin.length ? Math.round(fin.reduce((s, a) => s + acc(a), 0) / fin.length) : 0;
+  $('tiles').innerHTML = [[D.attempts.length, 'Students registered'], [fin.length, 'Finished'], [live, 'Writing now'], [fin.length ? avg.toFixed(1) : '–', 'Average score / ' + T.total], [fin.length ? hi : '–', 'Highest score'], [fin.length ? avgAcc + '%' : '–', 'Average accuracy']]
+    .map(([v, t]) => `<div class="tile"><strong>${esc(v)}</strong><span>${esc(t)}</span></div>`).join('');
+  if (firstPaint) {
+    firstPaint = false;
+    M?.staggerIn('#tiles .tile', { y: 12, scale: 0.96, step: 0.04 });
+  }
+
+  const classes = [...new Set(D.attempts.map(classOf))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  for (const id of ['fClass', 'anClass']) {
+    const cur = $(id).value;
+    $(id).innerHTML = '<option value="">All cities</option>' + classes.map(c => `<option${c === cur ? ' selected' : ''}>${esc(c)}</option>`).join('');
+  }
+  $('sOpen').checked = D.settings.open; $('sOne').checked = D.settings.oneAttempt; $('sRev').checked = D.settings.showReview;
+  if (document.activeElement !== $('sCode')) $('sCode').value = D.settings.accessCode;
+  paintTable(); paintAnalysis();
+  if (openId) openDetail(openId);
+}
+
+const COLS = [
+  ['rank', 'Rank', 'num'], ['name', 'Name'], ['phone', 'Mobile'], ['email', 'Email'], ['cls', 'City'],
+  ['score', 'Score', 'num'], ['cws', 'C / W / U', 'num'], ['acc', 'Accuracy', 'num'], ['time', 'Time', 'num'],
+  ['started', 'Started'], ['status', 'Status'],
+];
+function paintTable() {
+  const R = ranks();
+  const val = {
+    rank: a => R[a.id] ?? 1e9, name: a => a.name.toLowerCase(), cls: a => classOf(a).toLowerCase(), email: a => (a.email || '').toLowerCase(),
+    phone: a => a.phone || '', score: a => done(a) ? a.score : -1e9, cws: a => a.correct ?? -1, acc: a => done(a) ? acc(a) : -1,
+    time: a => a.timeTaken ?? 1e12, started: a => a.startedAt, status: a => a.status,
+  };
+  const list = filtered().sort((x, y) => { const p = val[sortKey](x), q = val[sortKey](y); return (p > q ? 1 : p < q ? -1 : 0) * sortDir || y.startedAt - x.startedAt; });
+  $('thead').innerHTML = COLS.map(([k, t, c]) => `<th class="${c || ''}" data-k="${k}" aria-sort="${sortKey === k ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}">${t}${sortKey === k ? `<span class="ar">${sortDir > 0 ? '▲' : '▼'}</span>` : ''}</th>`).join('');
+  $('count').textContent = `Showing ${list.length} of ${D.attempts.length} students`;
+  $('tbody').innerHTML = list.map(a => {
+    const d = done(a);
+    return `<tr data-id="${esc(a.id)}" tabindex="0">
+      <td class="num">${d ? R[a.id] : '–'}</td>
+      <td class="nm" title="${esc(a.name)}">${esc(a.name)}</td>
+      <td>${esc(a.phone || '–')}</td><td>${esc(a.email || '–')}</td><td>${esc(classOf(a))}</td>
+      <td class="num"><b>${d ? esc(a.score) : '–'}</b></td>
+      <td class="num">${d ? `${a.correct} / ${a.wrong} / ${a.skipped}` : `${a.answered || 0} answered`}</td>
+      <td class="num">${d ? acc(a) + '%' : '–'}</td>
+      <td class="num">${d ? fmtT(a.timeTaken) : fmtT(Math.max(0, a.startedAt + D.test.durationMs - D.serverNow)) + ' left'}</td>
+      <td>${fmtD(a.startedAt)}</td>
+      <td><span class="st ${a.status}">${stLabel[a.status]}</span>${a.late ? '<span class="st late">Late</span>' : ''}</td></tr>`;
+  }).join('') || `<tr><td colspan="${COLS.length}" class="empty">${D.attempts.length ? 'No students match these filters.' : 'No students yet. Share the student link from the Settings tab.'}</td></tr>`;
+}
+$('thead').addEventListener('click', e => { const th = e.target.closest('[data-k]'); if (!th) return; const k = th.dataset.k; if (sortKey === k) sortDir = -sortDir; else { sortKey = k; sortDir = ['name', 'cls', 'email', 'rank', 'time'].includes(k) ? 1 : -1; } paintTable(); });
+for (const id of ['q', 'fClass', 'fStatus']) $(id).addEventListener('input', paintTable);
+$('tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); });
+$('tbody').addEventListener('keydown', e => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); } });
+
+// ---------- detail ----------
+function openDetail(id) {
+  const a = D.attempts.find(x => x.id === id);
+  if (!a) { closeDetail(); return; }
+  openId = id;
+  const d = done(a), R = ranks();
+  $('dName').textContent = a.name;
+  $('dSub').textContent = [a.city, a.phone, a.email].filter(Boolean).join(' · ');
+  const kv = [
+    ['Status', stLabel[a.status] + (a.late ? ' (late)' : '')], ['Score', d ? a.score + ' / ' + D.test.total : '–'], ['Rank', d ? R[a.id] + ' of ' + D.attempts.filter(done).length : '–'],
+    ['Accuracy', d ? acc(a) + '%' : '–'], ['Correct', d ? a.correct : '–'], ['Wrong', d ? a.wrong : '–'], ['Unattempted', d ? a.skipped : '–'],
+    ['Time taken', d ? fmtT(a.timeTaken) : '–'], ['Started', fmtD(a.startedAt)], ['Finished', d ? fmtD(a.submittedAt) : '–'], ['Answered', (a.answers || []).filter(x => x != null).length], ['Last saved', fmtD(a.lastSeen)],
+  ];
+  $('dKv').innerHTML = kv.map(([k, v]) => `<div><span>${k}</span><strong>${esc(v)}</strong></div>`).join('');
+  $('dGrid').innerHTML = D.questions.map((q, i) => {
+    const x = a.answers ? a.answers[i] : null;
+    const c = x == null ? '' : x === q.a ? 'r' : 'w';
+    return `<div class="${c}" title="Q${i + 1}: ${x == null ? 'not answered' : 'answered ' + L[x] + ', correct ' + L[q.a]}">${i + 1}${x == null ? '' : ' ' + L[x]}</div>`;
+  }).join('');
+  $('dNote').textContent = d ? 'Each box shows the question number and the student’s answer letter.' : 'The student is still writing. Colours show answers saved so far.';
+  const wasHidden = $('mDet').classList.contains('hidden');
+  if (wasHidden) {
+    if (M) M.openModal($('mDet')); else $('mDet').classList.remove('hidden');
+  }
+}
+function closeDetail() {
+  openId = null;
+  if (M) M.closeModal($('mDet')); else $('mDet').classList.add('hidden');
+}
+$('dClose').addEventListener('click', closeDetail); $('dClose2').addEventListener('click', closeDetail);
+$('mDet').addEventListener('click', e => { if (e.target === $('mDet')) closeDetail(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+$('dDel').addEventListener('click', async () => {
+  const a = D.attempts.find(x => x.id === openId); if (!a) return;
+  if (!confirm(`Delete the result of ${a.name} (${a.phone})? They will be able to take the test again.`)) return;
+  try { await api({ action: 'delete', id: a.id }); closeDetail(); await load(); toast('Result deleted'); } catch (e) { toast(e.message); }
+});
+
+// ---------- analysis ----------
+function paintAnalysis() {
+  const c = $('anClass').value;
+  const fin = D.attempts.filter(a => done(a) && (!c || classOf(a) === c));
+  $('anInfo').textContent = fin.length ? `Based on ${fin.length} finished test${fin.length > 1 ? 's' : ''}. Tap a question to see how students answered.` : 'No finished tests yet.';
+  const rows = D.questions.map((q, i) => {
+    const cnt = [0, 0, 0, 0]; let skip = 0;
+    for (const a of fin) { const x = a.answers[i]; if (x == null) skip++; else cnt[x]++; }
+    const pc = fin.length ? Math.round(cnt[q.a] / fin.length * 100) : 0;
+    return { q, i, cnt, skip, pc };
+  });
+  if ($('anSort').value === 'hard') rows.sort((x, y) => x.pc - y.pc || x.i - y.i);
+  const open = new Set([...document.querySelectorAll('.aq.open')].map(el => +el.dataset.i));
+  $('anList').innerHTML = rows.map(r => {
+    const col = r.pc >= 70 ? 'var(--green)' : r.pc >= 40 ? 'var(--amber)' : 'var(--red)';
+    return `<div class="aq${open.has(r.i) ? ' open' : ''}" data-i="${r.i}" tabindex="0">
+      <div class="n">Q${r.i + 1}</div>
+      <div><div class="t">${esc(r.q.q)}</div><div class="meter"><i style="width:${r.pc}%;background:${col}"></i></div></div>
+      <div class="pc" style="color:${col}">${fin.length ? r.pc + '%' : '–'}<div class="muted" style="font-weight:500;font-family:inherit">correct</div></div>
+      <div class="det${open.has(r.i) ? '' : ' hidden'}">${r.q.o.map((o, j) => `<div class="${j === r.q.a ? 'ok' : ''}"><span>${L[j]}. ${esc(o)}${j === r.q.a ? ' ✓' : ''}</span><b>${r.cnt[j]}</b></div>`).join('')}<div><span>Not answered</span><b>${r.skip}</b></div></div>
+    </div>`;
+  }).join('');
+}
+$('anList').addEventListener('click', e => {
+  const el = e.target.closest('.aq'); if (!el) return;
+  el.classList.toggle('open');
+  const det = el.querySelector('.det');
+  det.classList.toggle('hidden');
+  if (!det.classList.contains('hidden')) M?.expandSection(det);
+});
+$('anList').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.closest('.aq')?.click(); });
+$('anSort').addEventListener('change', paintAnalysis); $('anClass').addEventListener('change', paintAnalysis);
+
+// ---------- tabs ----------
+document.querySelector('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-tab]'); if (!b) return;
+  for (const x of document.querySelectorAll('.tabs button')) x.classList.toggle('on', x === b);
+  for (const id of ['tRes', 'tAn', 'tSet']) $(id).classList.toggle('hidden', id !== b.dataset.tab);
+  M?.enterView($(b.dataset.tab), { y: 10 });
+  if (b.dataset.tab === 'tAn') {
+    for (const bar of $('anList').querySelectorAll('.meter i')) M?.animateBar(bar, bar.style.width);
+  }
+});
+
+// ---------- settings ----------
+$('fSet').addEventListener('submit', async e => {
+  e.preventDefault(); $('setMsg').textContent = 'Saving…';
+  try {
+    const r = await api({ action: 'settings', settings: { open: $('sOpen').checked, oneAttempt: $('sOne').checked, showReview: $('sRev').checked, accessCode: $('sCode').value } });
+    D.settings = r.settings; paint(); $('setMsg').textContent = 'Saved.';
+  } catch (err) { $('setMsg').textContent = err.message; }
+});
+$('bCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('stuLink').value); toast('Link copied'); } catch (e) { $('stuLink').select(); } });
+$('bClr').addEventListener('click', async () => {
+  if ($('clrTxt').value.trim() !== 'DELETE') { toast('Type DELETE to confirm'); return; }
+  if (!confirm('Delete ALL student results? This cannot be undone.')) return;
+  try { await api({ action: 'clear', confirm: 'DELETE' }); $('clrTxt').value = ''; await load(); toast('All results cleared'); } catch (e) { toast(e.message); }
+});
+
+// ---------- CSV ----------
+$('bCsv').addEventListener('click', () => {
+  const R = ranks();
+  const head = ['Rank', 'Name', 'Mobile', 'Email', 'City', 'Status', 'Late', 'Score', 'Correct', 'Wrong', 'Unattempted', 'Accuracy %', 'Time taken', 'Started', 'Finished', ...D.questions.map((_, i) => 'Q' + (i + 1))];
+  const cell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const list = filtered().sort((x, y) => (R[x.id] ?? 1e9) - (R[y.id] ?? 1e9));
+  const rows = list.map(a => { const d = done(a); return [d ? R[a.id] : '', a.name, a.phone, a.email, a.city, stLabel[a.status], a.late ? 'Yes' : '', d ? a.score : '', d ? a.correct : '', d ? a.wrong : '', d ? a.skipped : '', d ? acc(a) : '', d ? fmtT(a.timeTaken) : '', fmtD(a.startedAt), d ? fmtD(a.submittedAt) : '', ...D.questions.map((_, i) => a.answers && a.answers[i] != null ? L[a.answers[i]] : '')]; });
+  const csv = '﻿' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const link = document.createElement('a'); link.href = url; link.download = (D.test.id || 'results') + '-results-' + new Date().toISOString().slice(0, 10) + '.csv';
+  document.body.appendChild(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+// ---------- start ----------
+M?.animateHeader(document.querySelector('header.top'));
+M?.bindButtons('button');
+M?.bindDelegatedPress($('tbody'), 'tr[data-id]');
+if (token) load().then(() => { show('main'); startAuto(); }).catch(e => logout(e.message)); else show('login');
+if (!token) $('pw').focus();
+})();
+</script>
+</body>
+</html>

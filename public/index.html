@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mock Test</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f7;--panel:#fff;--ink:#14202e;--mute:#5b6878;--line:#d6dde7;--grey:#e6e9ee;--palbg:#e3ebf6;--bbord:#b8c0cc;
+--blue:#1f5fbf;--blue2:#3a86d8;--cyan:#13b3d6;--green:#2e9e2e;--red:#d9481c;--purple:#7d4fc4;
+--selbg:rgba(31,95,191,.09);--okbg:rgba(46,158,46,.18);--badbg:rgba(217,72,28,.16)}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--panel:#131c2e;--ink:#e6ecf5;--mute:#9aa8bb;--line:#26324a;--grey:#26324a;--palbg:#17223a;--bbord:#3a4764;--selbg:rgba(58,134,216,.18)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.15;margin:0}
+button,input{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 16px;font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,.opt:focus-within{outline:3px solid var(--cyan);outline-offset:2px}
+.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.go{background:var(--green);border-color:var(--green);color:#fff}
+.hidden{display:none!important}
+header.top{background:linear-gradient(180deg,var(--blue2),var(--blue));color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px max(3vw,14px);gap:12px}
+.brand{font:800 20px "Red Hat Display",sans-serif;display:flex;align-items:center;gap:10px}
+.brand b{background:#fff;color:var(--blue);border-radius:50%;width:34px;height:34px;display:grid;place-items:center;font-size:14px;flex:none}
+.tr{font:700 15px "Red Hat Display",sans-serif;text-align:right}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.land{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,2.5vw,30px)}
+.hero h1{font-size:clamp(28px,4.5vw,44px);margin:6px 0 10px}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0}
+.facts div{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+.facts strong{display:block;font:800 26px "Red Hat Display",sans-serif;color:var(--blue2)}
+.facts span{font-size:13px;color:var(--mute)}
+ul.ins{padding-left:20px;margin:8px 0}ul.ins li{margin:4px 0}
+.leg{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;color:var(--mute);margin-top:10px}
+.leg i{display:inline-block;vertical-align:middle;margin-right:6px}
+form label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+form input[type=text],form input[type=tel],form input[type=email]{width:100%;height:46px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chk{display:flex!important;gap:10px;align-items:flex-start;font-weight:500!important;margin-top:16px!important}
+.chk input{width:20px;height:20px;margin-top:2px;flex:none}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+.closed{border:1px dashed var(--line);border-radius:10px;padding:18px;text-align:center;color:var(--mute)}
+.exam{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;max-width:1360px;margin:0 auto;padding:14px max(2vw,10px)}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.qhead h2{font-size:20px}
+.marks{border:1px solid var(--line);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600;background:var(--panel)}
+.marks .p{color:var(--green)}.marks .n{color:var(--red)}
+.tabs{display:flex;background:var(--grey);border-radius:8px 8px 0 0;overflow:hidden}
+.tabs .qn{background:#111;color:#fff;padding:10px 16px;font-weight:700}
+.tabs .sec{background:var(--cyan);color:#fff;padding:10px 18px;font-weight:600}
+.qbox{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;padding:clamp(16px,2.5vw,28px);min-height:380px}
+.qtext{font-size:18px;line-height:1.55;margin:0 0 18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:52px;font-size:17px}
+.opt:hover{border-color:var(--blue2)}
+.opt input{width:20px;height:20px;flex:none;accent-color:var(--blue);margin:0}
+.opt .l{font-weight:700;color:var(--mute);width:18px;flex:none}
+.opt.sel{border-color:var(--blue);background:var(--selbg)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin-top:14px}
+.actions div{display:flex;gap:10px;flex-wrap:wrap}
+.side{display:flex;flex-direction:column;gap:12px}
+.who{display:flex;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.av{width:52px;height:52px;border-radius:8px;background:var(--blue);color:#fff;display:grid;place-items:center;font:800 20px "Red Hat Display",sans-serif;flex:none}
+.who .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .sub{font-size:13px;color:var(--mute)}
+.timer{font:800 22px "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.timer.low{color:var(--red)}
+.sync{font-size:12px;color:var(--mute)}
+.pal{background:var(--palbg);border-radius:10px;padding:14px}
+.pal h3{font-size:16px;margin:0}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-height:46vh;overflow:auto;padding:4px}
+.b{min-height:38px;height:38px;padding:0;border-radius:6px;font-weight:700;font-size:14px;background:var(--grey);border:1px solid var(--bbord);color:var(--ink);position:relative}
+.b.na{background:var(--red);border-color:var(--red);color:#fff;border-radius:6px 6px 14px 14px}
+.b.an{background:var(--green);border-color:var(--green);color:#fff;border-radius:14px 14px 6px 6px}
+.b.mk,.b.am{background:var(--purple);border-color:var(--purple);color:#fff;border-radius:50%}
+.b.am::after{content:"";position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;background:var(--green);border:2px solid var(--panel)}
+.b.cur{outline:3px solid var(--cyan);outline-offset:1px}
+.leg i.b{width:22px;height:22px;min-height:22px;display:inline-block}
+.sum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 10px;font-size:13px;margin-top:12px}
+.sum span{display:flex;align-items:center;gap:6px}
+.sum i{width:14px;height:14px;border-radius:4px;flex:none}
+.palbtn{display:none}
+.drawerbg{display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:50}
+.modal .card{max-width:440px;width:100%}
+.modal table{width:100%;border-collapse:collapse;margin:14px 0}
+.modal td{padding:6px 0;border-bottom:1px solid var(--line)}.modal td:last-child{text-align:right;font-weight:700}
+.score{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center}
+.big{font:800 clamp(56px,10vw,96px)/1 "Red Hat Display",sans-serif;color:var(--blue2)}
+.big small{font-size:.35em;color:var(--mute)}
+.scorerow{display:flex;align-items:flex-end;flex-wrap:wrap;gap:6px 14px}
+.scorerow .big{min-width:0}
+button.mini{min-height:34px;padding:0 12px;font-size:13px;margin-bottom:10px;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats div{border:1px solid var(--line);border-radius:10px;padding:12px}
+.stats strong{display:block;font:800 26px "Red Hat Display",sans-serif}
+.stats span{font-size:13px;color:var(--mute)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--grey);margin:14px 0}
+.bar i{display:block;height:100%}
+.okmsg{background:var(--okbg);border-radius:8px;padding:10px 12px;font-weight:600;font-size:15px}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}
+.flt button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.rv{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;background:var(--panel)}
+.rv p{margin:0 0 8px}
+.rv .o{padding:6px 10px;border-radius:6px;margin:3px 0;font-size:15px}
+.rv .o.ok{background:var(--okbg);font-weight:600}
+.rv .o.bad{background:var(--badbg);text-decoration:line-through}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;color:#fff;margin-left:6px;white-space:nowrap}
+.center{min-height:60vh;display:grid;place-items:center;text-align:center;color:var(--mute)}
+@media(max-width:900px){
+ .land{grid-template-columns:minmax(0,1fr)}
+ .exam{grid-template-columns:minmax(0,1fr);padding-bottom:20px}
+ .side .pal{position:fixed;top:0;right:0;bottom:0;width:min(330px,88vw);z-index:40;border-radius:0;transform:translateX(105%);transition:transform .25s;overflow:auto;background:var(--panel)}
+ .side.open .pal{transform:none}
+ .side.open .drawerbg{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:39}
+ .grid{max-height:none}
+ .palbtn{display:block}
+ .who{flex-wrap:wrap}
+ .side{order:-1}
+ .score{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){.brand{font-size:15px}.brand b{width:30px;height:30px;font-size:12px}.tr{font-size:13px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.qtext{font-size:17px}.tabs .sec{padding:10px 12px}.actions button{flex:1 1 auto}.actions div{flex:1 1 100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="brand"><b id="hMark">·</b><span id="hBrand"></span></div>
+ <div class="tr" id="hTeacher"></div>
+</header>
+
+<section id="vLoad" class="center"><div><p id="loadMsg">Loading the test…</p><button id="loadRetry" class="hidden" type="button">Try again</button></div></section>
+
+<!-- LANDING / DETAILS -->
+<section id="vLand" class="wrap hidden">
+ <div class="land">
+  <div class="card hero">
+   <div style="color:var(--mute);font-weight:600" id="lTag"></div>
+   <h1 id="lTitle"></h1>
+   <div class="facts">
+    <div><strong id="fQ"></strong><span>Questions</span></div>
+    <div><strong id="fT"></strong><span>Duration</span></div>
+    <div><strong id="fP"></strong><span>Per correct</span></div>
+    <div><strong id="fN"></strong><span>Per wrong</span></div>
+   </div>
+   <h3 style="font-size:18px">Instructions</h3>
+   <ul class="ins">
+    <li>Each question has 4 options with one best answer.</li>
+    <li>Pick an option, then tap <b>Save &amp; Next</b>. Your answers are saved as you go.</li>
+    <li>Use the question palette to jump to any question.</li>
+    <li><b>Mark for Review</b> flags a question to revisit. Marked questions that have an answer are still scored.</li>
+    <li>The timer keeps running even if you close the page. The test submits on its own when time runs out.</li>
+    <li>Unattempted questions carry no marks and no penalty.</li>
+    <li id="iOne">You can take this test only once.</li>
+   </ul>
+   <div class="leg">
+    <span><i class="b"></i>Not visited</span>
+    <span><i class="b na"></i>Not answered</span>
+    <span><i class="b an"></i>Answered</span>
+    <span><i class="b mk"></i>Marked for review</span>
+    <span><i class="b am"></i>Answered &amp; marked</span>
+   </div>
+  </div>
+  <div class="card">
+   <h2 style="font-size:24px">Student details</h2>
+   <div id="closedBox" class="closed hidden" style="margin-top:14px"></div>
+   <form id="fDet" novalidate>
+    <label for="dName">Full name *</label>
+    <input id="dName" type="text" autocomplete="name" maxlength="60">
+    <label for="dPhone">Mobile number *</label>
+    <input id="dPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="10-digit mobile">
+    <label for="dEmail">Email (optional)</label>
+    <input id="dEmail" type="email" autocomplete="email" maxlength="80" placeholder="you@example.com">
+    <label for="dCity">City *</label>
+    <input id="dCity" type="text" autocomplete="address-level2" maxlength="40">
+    <div id="codeWrap" class="hidden">
+     <label for="dCode">Access code *</label>
+     <input id="dCode" type="text" maxlength="40" autocomplete="off" placeholder="Given by your teacher">
+    </div>
+    <label class="chk"><input id="dAgree" type="checkbox"> I have read the instructions and I'm ready to begin.</label>
+    <div class="err" id="dErr" role="alert"></div>
+    <button class="pri" type="submit" id="bStart" style="width:100%;font-size:17px">Start test</button>
+   </form>
+   <p class="note" id="lNote"></p>
+  </div>
+ </div>
+</section>
+
+<!-- EXAM -->
+<section id="vExam" class="hidden">
+ <div class="exam">
+  <div>
+   <div class="qhead">
+    <h2 id="eTitle"></h2>
+    <div class="marks">Maximum Mark: <span class="p" id="eP"></span> &nbsp; Negative Mark: <span class="n" id="eN"></span></div>
+   </div>
+   <div class="tabs"><div class="qn" id="qNo">Q.1</div><div class="sec" id="eSec"></div></div>
+   <div class="qbox">
+    <p class="qtext" id="qText"></p>
+    <div style="font-weight:700;margin-bottom:8px">Options</div>
+    <div class="opts" id="qOpts" role="radiogroup" aria-labelledby="qText"></div>
+   </div>
+   <div class="actions">
+    <div>
+     <button id="bMark" type="button" style="border-color:var(--purple);color:var(--purple)">Mark for Review &amp; Next</button>
+     <button id="bClear" type="button">Clear Response</button>
+    </div>
+    <div>
+     <button id="bPrev" type="button">Previous</button>
+     <button id="bNext" class="go" type="button">Save &amp; Next</button>
+    </div>
+   </div>
+  </div>
+  <aside class="side" id="side">
+   <div class="who">
+    <div class="av" id="av">?</div>
+    <div style="flex:1">
+     <div class="nm" id="whoName"></div>
+     <div class="sub" id="whoSub"></div>
+     <div>Time left: <span class="timer" id="timer">--:--:--</span></div>
+     <div class="sync" id="sync" role="status"></div>
+    </div>
+    <button class="palbtn" id="bPal" type="button">Palette</button>
+   </div>
+   <div class="drawerbg" id="drawerbg"></div>
+   <div class="pal" id="pal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3>Questions Palette</h3><button class="palbtn" id="bPalX" type="button" aria-label="Close palette">✕</button></div>
+    <div class="grid" id="grid"></div>
+    <div class="sum" id="sum"></div>
+    <button class="pri" id="bSubmit" type="button" style="width:100%;margin-top:14px">Submit Test</button>
+   </div>
+  </aside>
+ </div>
+</section>
+
+<!-- RESULT -->
+<section id="vRes" class="wrap hidden">
+ <div class="card">
+  <div class="score">
+   <div>
+    <div style="color:var(--mute);font-weight:600" id="rWho"></div>
+    <h1 style="font-size:clamp(26px,4vw,38px);margin:6px 0 14px">Your score</h1>
+    <div class="scorerow">
+     <div class="big" id="rScore"></div>
+     <button id="rAgain" type="button" class="pri mini hidden" title="Take the test again">↻ Reattempt</button>
+    </div>
+    <div class="bar" id="rBar"></div>
+    <div class="okmsg">✓ Your result has been saved and sent to your teacher.</div>
+   </div>
+   <div class="stats" id="rStats"></div>
+  </div>
+ </div>
+ <div id="rReview">
+  <h2 style="font-size:24px;margin-top:28px">Answer review</h2>
+  <div class="flt" id="rFlt">
+   <button type="button" data-f="all" class="on">All</button>
+   <button type="button" data-f="wrong">Wrong</button>
+   <button type="button" data-f="skip">Unattempted</button>
+   <button type="button" data-f="right">Correct</button>
+  </div>
+  <div id="rList"></div>
+ </div>
+</section>
+
+<div class="modal hidden" id="mConf" role="dialog" aria-modal="true" aria-labelledby="mT">
+ <div class="card">
+  <h2 id="mT" style="font-size:22px">Submit the test?</h2>
+  <table id="mTab"></table>
+  <p style="margin:0 0 14px;color:var(--mute);font-size:14px">You can't change answers after submitting.</p>
+  <div style="display:flex;gap:10px;justify-content:flex-end"><button id="mNo" type="button">Back to test</button><button id="mYes" class="pri" type="button">Yes, submit</button></div>
+ </div>
+</div>
+
+<div class="modal hidden" id="mBusy" role="dialog" aria-modal="true" aria-labelledby="bT">
+ <div class="card">
+  <h2 id="bT" style="font-size:22px">Submitting…</h2>
+  <p id="bMsg" style="color:var(--mute)">Sending your answers. Please keep this page open.</p>
+  <div style="display:flex;justify-content:flex-end"><button id="bRetry" class="pri hidden" type="button">Try again</button></div>
+ </div>
+</div>
+
+<script src="/motion-ui.js"></script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L = 'ABCD';
+const M = window.MotionUI;
+let T = null, Q = [], N = 0, SK = '', S = null, tick = null, saveTimer = null, dirty = false, submitting = false, lastQ = -1;
+
+const store = {
+  save() { try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) {} },
+  load() { try { return JSON.parse(localStorage.getItem(SK)); } catch (e) { return null; } },
+  clear() { try { localStorage.removeItem(SK); } catch (e) {} },
+};
+const show = v => {
+  for (const x of ['vLoad','vLand','vExam','vRes']) $(x).classList.toggle('hidden', x !== v);
+  window.scrollTo(0, 0);
+  M?.enterView($(v));
+  if (v === 'vLand') {
+    M?.staggerIn('#vLand .land > .card', { y: 18, scale: 0.985, step: 0.08 });
+    M?.staggerIn('#vLand .facts > div', { y: 10, scale: 0.95, step: 0.045, startDelay: 0.12 });
+  }
+};
+
+async function api(body, opts = {}) {
+  const r = await fetch('/api/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: !!opts.keepalive });
+  let j = {};
+  try { j = await r.json(); } catch (e) {}
+  if (!r.ok) { const e = new Error(j.error || 'Server error (' + r.status + ')'); e.data = j; e.status = r.status; throw e; }
+  return j;
+}
+
+// ---------- load ----------
+async function boot() {
+  show('vLoad'); $('loadRetry').classList.add('hidden'); $('loadMsg').textContent = 'Loading the test…';
+  try {
+    const r = await fetch('/api/test', { cache: 'no-store' });
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    T = d.test; Q = d.questions; N = Q.length; SK = 'mt_' + T.id;
+    paintStatic(d);
+  } catch (e) {
+    $('loadMsg').textContent = 'Could not load the test. Check your internet connection.';
+    $('loadRetry').classList.remove('hidden');
+    return;
+  }
+  const old = store.load();
+  if (old && old.result) { S = old; showResult(); }
+  else if (old && old.attemptId && Array.isArray(old.ans) && old.ans.length === N) { S = old; startExam(); }
+  else show('vLand');
+}
+$('loadRetry').addEventListener('click', boot);
+
+function paintStatic(d) {
+  document.title = T.title;
+  $('hMark').textContent = T.brandMark; $('hBrand').textContent = T.brand; $('hTeacher').textContent = T.teacher;
+  $('lTag').textContent = T.tagline; $('lTitle').textContent = T.title; $('lNote').textContent = T.note;
+  $('fQ').textContent = N;
+  const m = T.durationMin; $('fT').textContent = m % 60 === 0 ? (m / 60) + ' hr' : m + ' min';
+  $('fP').textContent = '+' + T.plus; $('fN').textContent = '−' + T.minus;
+  $('eTitle').textContent = T.examTitle; $('eP').textContent = T.plus; $('eN').textContent = T.minus; $('eSec').textContent = T.section;
+  $('iOne').classList.toggle('hidden', !d.oneAttempt);
+  $('codeWrap').classList.toggle('hidden', !d.needsCode);
+  if (!d.open) {
+    $('fDet').classList.add('hidden');
+    $('closedBox').classList.remove('hidden');
+    $('closedBox').textContent = d.storageError ? 'The test is not ready yet. Please tell your teacher.' : 'The test is closed right now. Please wait for your teacher to open it, then refresh this page.';
+  }
+}
+
+// ---------- start ----------
+$('fDet').addEventListener('submit', async e => {
+  e.preventDefault();
+  const det = { name: $('dName').value.trim(), phone: $('dPhone').value.trim(), email: $('dEmail').value.trim(), city: $('dCity').value.trim() };
+  const digits = det.phone.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
+  let er = '';
+  if (det.name.length < 2) er = 'Please enter your full name.';
+  else if (!/^[6-9]\d{9}$/.test(digits)) er = 'Please enter a valid 10-digit mobile number.';
+  else if (det.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(det.email)) er = 'Please enter a valid email, or leave it empty.';
+  else if (!det.city) er = 'Please enter your city.';
+  else if (!$('codeWrap').classList.contains('hidden') && !$('dCode').value.trim()) er = 'Please enter the access code.';
+  else if (!$('dAgree').checked) er = 'Please confirm that you have read the instructions.';
+  $('dErr').textContent = er; if (er) return;
+  $('bStart').disabled = true; $('bStart').textContent = 'Starting…';
+  try {
+    const r = await api({ action: 'start', ...det, phone: digits, code: $('dCode').value.trim() });
+    if (r.finished) { S = { det, attemptId: r.attemptId, result: r.result }; store.save(); showResult(); return; }
+    const ans = Array.from({ length: N }, (_, i) => (r.answers && Number.isInteger(r.answers[i])) ? r.answers[i] : null);
+    S = { det, attemptId: r.attemptId, startedAt: r.startedAt, durMs: r.durationMs, offset: r.serverNow - Date.now(),
+          cur: 0, ans, mark: Array(N).fill(0), vis: ans.map(a => a != null ? 1 : 0) };
+    store.save(); startExam();
+  } catch (err) {
+    $('dErr').textContent = err.status ? err.message : 'Could not connect. Check your internet and try again.';
+  } finally {
+    $('bStart').disabled = false; $('bStart').textContent = 'Start test';
+  }
+});
+
+// ---------- exam ----------
+function status(i) { const a = S.ans[i] != null, m = S.mark[i]; if (m && a) return 'am'; if (m) return 'mk'; if (a) return 'an'; if (S.vis[i]) return 'na'; return ''; }
+
+function renderQ() {
+  const i = S.cur, q = Q[i]; S.vis[i] = 1;
+  const switched = i !== lastQ;
+  const dir = lastQ < 0 ? 0 : (i > lastQ ? 1 : -1);
+  lastQ = i;
+  $('qNo').textContent = 'Q.' + (i + 1);
+  $('qText').textContent = (i + 1) + '. ' + q.q;
+  $('qOpts').innerHTML = q.o.map((o, k) => `<label class="opt${S.ans[i] === k ? ' sel' : ''}"><input type="radio" name="op" value="${k}"${S.ans[i] === k ? ' checked' : ''}><span class="l">${L[k]}</span><span>${esc(o)}</span></label>`).join('');
+  $('bPrev').disabled = i === 0;
+  $('bNext').textContent = i === N - 1 ? 'Save' : 'Save & Next';
+  renderPal(switched); store.save();
+  if (switched) M?.enterQuestion(document.querySelector('.qbox'), dir);
+}
+function renderPal(animateCur = false) {
+  $('grid').innerHTML = Q.map((_, i) => `<button type="button" class="b ${status(i)}${i === S.cur ? ' cur' : ''}" data-i="${i}" aria-label="Question ${i + 1}">${i + 1}</button>`).join('');
+  const c = { an: 0, na: 0, '': 0, mk: 0, am: 0 }; for (let i = 0; i < N; i++) c[status(i)]++;
+  const col = { an: 'var(--green)', na: 'var(--red)', '': 'var(--grey)', mk: 'var(--purple)', am: 'var(--purple)' };
+  $('sum').innerHTML = [['an','Answered'],['na','Not answered'],['','Not visited'],['mk','Marked'],['am','Ans. & marked']].map(([k, t]) => `<span><i style="background:${col[k]}"></i>${t}: <b>${c[k]}</b></span>`).join('');
+  $('bPal').textContent = 'Palette (' + (c.an + c.am) + '/' + N + ')';
+  if (animateCur) M?.pulseFocus($('grid').querySelector('.b.cur'));
+}
+function pick(k) {
+  if (S.ans[S.cur] === k) return;
+  S.ans[S.cur] = k; changed(); renderQ();
+  M?.pulseSelect($('qOpts').querySelectorAll('.opt')[k]);
+}
+function go(i) {
+  if (i < 0 || i >= N) return;
+  S.cur = i; renderQ();
+  if (M) M.closeDrawer($('side')); else $('side').classList.remove('open');
+  $('qText').scrollIntoView({ block: 'nearest' });
+}
+
+// autosave to the server a few seconds after a change, and when the page is hidden
+function changed() { dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(syncNow, 4000); $('sync').textContent = 'Saving…'; }
+async function syncNow(keepalive) {
+  if (!dirty || !S || S.result || submitting) return;
+  dirty = false;
+  const sent = S.ans.slice();
+  try {
+    const r = await api({ action: 'save', attemptId: S.attemptId, answers: sent }, { keepalive });
+    if (r.finished) { submit(); return; }
+    $('sync').textContent = 'All answers saved';
+  } catch (e) {
+    if (e.data && e.data.gone) return attemptGone(e.message);
+    dirty = true; $('sync').textContent = 'Offline – answers kept on this phone';
+  }
+}
+setInterval(() => { if (dirty) syncNow(); }, 30000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncNow(true); });
+
+function attemptGone(msg) {
+  clearInterval(tick); store.clear(); S = null;
+  if (M) M.closeModal($('mBusy')); else $('mBusy').classList.add('hidden');
+  alert(msg || 'Your attempt was reset by your teacher. Please start again.');
+  location.reload();
+}
+
+const now = () => Date.now() + (S.offset || 0);
+function fmt(ms) { ms = Math.max(0, ms); const s = Math.floor(ms / 1000); return [Math.floor(s / 3600), Math.floor(s % 3600 / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':'); }
+function runTimer() {
+  clearInterval(tick);
+  const f = () => {
+    const left = S.startedAt + S.durMs - now();
+    $('timer').textContent = fmt(left);
+    $('timer').classList.toggle('low', left < 5 * 60 * 1000);
+    if (left <= 0) { clearInterval(tick); if (M) M.closeModal($('mConf')); else $('mConf').classList.add('hidden'); submit(); }
+  };
+  f(); tick = setInterval(f, 1000);
+}
+function startExam() {
+  const d = S.det;
+  lastQ = -1;
+  $('whoName').textContent = d.name;
+  $('whoSub').textContent = [d.city, d.phone].filter(Boolean).join(' · ');
+  $('av').textContent = d.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase();
+  $('sync').textContent = '';
+  show('vExam'); renderQ(); runTimer();
+  if (S.pendingSubmit) submit();
+}
+
+$('qOpts').addEventListener('change', e => { if (e.target.name === 'op') pick(+e.target.value); });
+$('grid').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) go(+b.dataset.i); });
+$('bNext').addEventListener('click', () => { S.mark[S.cur] = 0; if (S.cur < N - 1) go(S.cur + 1); else renderQ(); });
+$('bMark').addEventListener('click', () => { S.mark[S.cur] = 1; if (S.cur < N - 1) go(S.cur + 1); else renderQ(); });
+$('bClear').addEventListener('click', () => { if (S.ans[S.cur] != null) { S.ans[S.cur] = null; changed(); } renderQ(); });
+$('bPrev').addEventListener('click', () => go(S.cur - 1));
+$('bPal').addEventListener('click', () => M ? M.openDrawer($('side')) : $('side').classList.add('open'));
+$('bPalX').addEventListener('click', () => M ? M.closeDrawer($('side')) : $('side').classList.remove('open'));
+$('drawerbg').addEventListener('click', () => M ? M.closeDrawer($('side')) : $('side').classList.remove('open'));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if (M) { M.closeModal($('mConf')); M.closeDrawer($('side')); }
+    else { $('mConf').classList.add('hidden'); $('side').classList.remove('open'); }
+    return;
+  }
+  if ($('vExam').classList.contains('hidden') || !$('mConf').classList.contains('hidden') || !$('mBusy').classList.contains('hidden')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const el = document.activeElement;
+  if (el && el.tagName === 'INPUT' && el.type === 'radio' && e.key.startsWith('Arrow')) return; // let the browser move between options
+  const k = e.key.length === 1 ? e.key.toUpperCase() : '';
+  if (k && 'ABCD'.includes(k)) pick('ABCD'.indexOf(k));
+  else if (e.key === 'ArrowRight') go(S.cur + 1);
+  else if (e.key === 'ArrowLeft') go(S.cur - 1);
+});
+
+$('bSubmit').addEventListener('click', () => {
+  const a = S.ans.filter(x => x != null).length, m = S.mark.filter((x, i) => x && S.ans[i] == null).length;
+  $('mTab').innerHTML = `<tr><td>Answered</td><td>${a}</td></tr><tr><td>Not answered</td><td>${N - a}</td></tr><tr><td>Marked, no answer</td><td>${m}</td></tr><tr><td>Time left</td><td>${esc($('timer').textContent)}</td></tr>`;
+  if (M) M.openModal($('mConf')); else $('mConf').classList.remove('hidden');
+  $('mNo').focus();
+});
+$('mNo').addEventListener('click', () => M ? M.closeModal($('mConf')) : $('mConf').classList.add('hidden'));
+$('mYes').addEventListener('click', () => { if (M) M.closeModal($('mConf'), () => submit()); else { $('mConf').classList.add('hidden'); submit(); } });
+$('bRetry').addEventListener('click', () => submit());
+
+async function submit() {
+  if (submitting || !S || S.result) return;
+  submitting = true; clearTimeout(saveTimer);
+  S.pendingSubmit = true; store.save();
+  if (M) M.openModal($('mBusy')); else $('mBusy').classList.remove('hidden');
+  $('bRetry').classList.add('hidden');
+  $('bT').textContent = 'Submitting…'; $('bMsg').textContent = 'Sending your answers. Please keep this page open.';
+  for (let t = 0; t < 3; t++) {
+    try {
+      const r = await api({ action: 'submit', attemptId: S.attemptId, answers: S.ans });
+      clearInterval(tick);
+      S.result = r.result; delete S.pendingSubmit; store.save();
+      if (M) M.closeModal($('mBusy')); else $('mBusy').classList.add('hidden');
+      submitting = false;
+      showResult(); return;
+    } catch (e) {
+      if (e.data && e.data.gone) { submitting = false; return attemptGone(e.message); }
+      await new Promise(r => setTimeout(r, 1500 * (t + 1)));
+    }
+  }
+  submitting = false;
+  $('bT').textContent = 'Not sent yet';
+  $('bMsg').textContent = 'We could not reach the server. Your answers are safe on this phone. Check your internet, then tap Try again.';
+  $('bRetry').classList.remove('hidden');
+}
+
+// ---------- result ----------
+let rFilter = 'all';
+function showResult() {
+  const r = S.result;
+  $('rWho').textContent = [r.name, r.city].filter(Boolean).join(' · ');
+  $('rScore').innerHTML = `${esc(r.score)}<small> / ${r.total}</small>`;
+  $('rBar').innerHTML = `<i style="width:${r.correct / r.total * 100}%;background:var(--green)"></i><i style="width:${r.wrong / r.total * 100}%;background:var(--red)"></i>`;
+  const acc = r.correct + r.wrong ? Math.round(r.correct / (r.correct + r.wrong) * 100) : 0;
+  $('rStats').innerHTML = [[r.correct, 'Correct', 'var(--green)'], [r.wrong, 'Wrong', 'var(--red)'], [r.skipped, 'Unattempted', ''], [acc + '%', 'Accuracy', ''], [fmt(r.timeTaken), 'Time taken', ''], [r.correct + r.wrong, 'Attempted', '']]
+    .map(([v, t, col]) => `<div><strong style="${col ? 'color:' + col : ''}">${v}</strong><span>${t}</span></div>`).join('');
+  $('rAgain').classList.toggle('hidden', !r.canRetake);
+  $('rReview').classList.toggle('hidden', !r.key);
+  if (r.key) renderReview();
+  show('vRes');
+  M?.pulseSelect($('rScore'));
+  for (const bar of $('rBar').children) M?.animateBar(bar, bar.style.width);
+  M?.staggerIn('#rStats > div', { y: 12, scale: 0.96, step: 0.05 });
+}
+function renderReview() {
+  const r = S.result;
+  $('rList').innerHTML = Q.map((q, i) => {
+    const a = r.answers[i], k = r.key[i], st = a == null ? 'skip' : a === k ? 'right' : 'wrong';
+    if (rFilter !== 'all' && rFilter !== st) return '';
+    const tg = st === 'right' ? ['Correct', 'var(--green)'] : st === 'wrong' ? ['Wrong', 'var(--red)'] : ['Unattempted', '#6b7686'];
+    return `<div class="rv"><p><b>${i + 1}.</b> ${esc(q.q)}<span class="tag" style="background:${tg[1]}">${tg[0]}</span></p>${q.o.map((o, j) => `<div class="o${j === k ? ' ok' : ''}${j === a && a !== k ? ' bad' : ''}">${L[j]}. ${esc(o)}${j === k ? ' ✓' : ''}${j === a ? ' (your answer)' : ''}</div>`).join('')}</div>`;
+  }).join('') || '<p style="color:var(--mute)">Nothing in this list.</p>';
+  M?.revealInView('#rList .rv');
+}
+$('rFlt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (!b) return; rFilter = b.dataset.f; for (const x of $('rFlt').children) x.classList.toggle('on', x === b); renderReview(); });
+$('rAgain').addEventListener('click', () => {
+  const d = (S && S.det) || {};
+  store.clear(); S = null; $('fDet').reset(); $('dErr').textContent = '';
+  // Keep the student's details so they only have to tick the box and press Start.
+  $('dName').value = d.name || ''; $('dPhone').value = d.phone || ''; $('dEmail').value = d.email || ''; $('dCity').value = d.city || '';
+  rFilter = 'all'; for (const x of $('rFlt').children) x.classList.toggle('on', x.dataset.f === 'all');
+  boot();
+});
+
+M?.animateHeader(document.querySelector('header.top'));
+M?.bindButtons('button');
+M?.bindDelegatedPress($('grid'), '.b');
+M?.bindDelegatedPress($('qOpts'), '.opt');
+boot();
+})();
+</script>
+</body>
+</html>
