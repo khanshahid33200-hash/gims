@@ -104,6 +104,8 @@ button.mini{min-height:34px;padding:0 12px;font-size:13px;margin-bottom:10px;whi
 .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--grey);margin:14px 0}
 .bar i{display:block;height:100%}
 .okmsg{background:var(--okbg);border-radius:8px;padding:10px 12px;font-weight:600;font-size:15px}
+.warnbox{margin:12px 0;padding:12px 14px;border-radius:10px;border:1.5px solid var(--red);background:var(--badbg);font-weight:700;font-size:15px;line-height:1.55}
+.warnbox p{margin:0}.warnbox p+p{margin-top:6px}
 .flt{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}
 .flt button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .rv{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;background:var(--panel)}
@@ -151,12 +153,16 @@ button.mini{min-height:34px;padding:0 12px;font-size:13px;margin-bottom:10px;whi
     <div><strong id="fN"></strong><span>Per wrong</span></div>
    </div>
    <h3 style="font-size:18px">Instructions</h3>
+   <div class="warnbox" role="alert">
+    <p>⚠️ IMPORTANT: Do NOT refresh the tab and do NOT close the window during the test. It will automatically submit your test.</p>
+    <p>⚠️ महत्वपूर्ण: टेस्ट के दौरान टैब को रिफ्रेश (Refresh) न करें और विंडो को बंद (Close) न करें। ऐसा करने पर आपका टेस्ट अपने-आप सबमिट (Auto-submit) हो जाएगा।</p>
+   </div>
    <ul class="ins">
     <li>Each question has 4 options with one best answer.</li>
     <li>Pick an option, then tap <b>Save &amp; Next</b>. Your answers are saved as you go.</li>
     <li>Use the question palette to jump to any question.</li>
     <li><b>Mark for Review</b> flags a question to revisit. Marked questions that have an answer are still scored.</li>
-    <li>The timer keeps running even if you close the page. The test submits on its own when time runs out.</li>
+    <li>The test submits on its own when time runs out, or if you refresh or close the test window.</li>
     <li>Unattempted questions carry no marks and no penalty.</li>
     <li id="iOne">You can take this test only once.</li>
    </ul>
