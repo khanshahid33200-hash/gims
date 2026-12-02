@@ -313,6 +313,7 @@ const done = a => a.status !== 'in_progress';
 const fmtT = ms => { if (ms == null) return '–'; const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const fmtD = t => t ? new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '–';
 const classOf = a => a.city || '–'; // grouping/filter key: the student's city
+const studentKey = a => String(a.phone || '').replace(/\D/g, '') || String(a.name || '').trim().toLowerCase();
 const acc = a => a.correct + a.wrong ? Math.round(a.correct / (a.correct + a.wrong) * 100) : 0;
 const stLabel = { submitted: 'Submitted', auto: 'Time over', in_progress: 'Writing now' };
 function ranks() {
@@ -341,11 +342,12 @@ function paint() {
   $('storeInfo').textContent = D.storage === 'redis' ? 'Results are stored online in Upstash Redis.' : 'Results are stored in a local test file (.data/db.json).';
   $('stuLink').value = location.origin + '/';
 
+  const uniqueRegistered = new Set(D.attempts.map(studentKey)).size;
   const fin = D.attempts.filter(done), live = D.attempts.length - fin.length;
   const avg = fin.length ? fin.reduce((s, a) => s + a.score, 0) / fin.length : 0;
   const hi = fin.length ? Math.max(...fin.map(a => a.score)) : 0;
   const avgAcc = fin.length ? Math.round(fin.reduce((s, a) => s + acc(a), 0) / fin.length) : 0;
-  $('tiles').innerHTML = [[D.attempts.length, 'Students registered'], [fin.length, 'Finished'], [live, 'Writing now'], [fin.length ? avg.toFixed(1) : '–', 'Average score / ' + T.total], [fin.length ? hi : '–', 'Highest score'], [fin.length ? avgAcc + '%' : '–', 'Average accuracy']]
+  $('tiles').innerHTML = [[uniqueRegistered, 'Students registered'], [fin.length, 'Finished'], [live, 'Writing now'], [fin.length ? avg.toFixed(1) : '–', 'Average score / ' + T.total], [fin.length ? hi : '–', 'Highest score'], [fin.length ? avgAcc + '%' : '–', 'Average accuracy']]
     .map(([v, t]) => `<div class="tile"><strong>${esc(v)}</strong><span>${esc(t)}</span></div>`).join('');
   if (firstPaint) {
     firstPaint = false;
@@ -403,7 +405,7 @@ function studentGroups() {
   const fin = D.attempts.filter(done).sort((x, y) => x.startedAt - y.startedAt);
   const byStu = new Map();
   for (const a of fin) {
-    const key = String(a.phone || '').replace(/\D/g, '') || String(a.name || '').trim().toLowerCase();
+    const key = studentKey(a);
     let g = byStu.get(key);
     if (!g) { g = []; byStu.set(key, g); }
     g.push(a);
@@ -417,7 +419,7 @@ function studentGroups() {
     const first = g[0], prev = i > 0 ? entries[i - 1][0] : null;
     const rank = prev && first.score === prev.score ? lastRank : i + 1;
     lastRank = rank;
-    const key = String(first.phone || '').replace(/\D/g, '') || first.name.trim().toLowerCase();
+    const key = studentKey(first);
     return { key, rank, first, attempts: g, reattempted: g.length > 1 };
   });
 }
