@@ -113,6 +113,9 @@ button.mini{min-height:34px;padding:0 12px;font-size:13px;margin-bottom:10px;whi
 .rktbl td:first-child,.rktbl th:first-child{width:70px;font-weight:700}
 .rktbl td:last-child,.rktbl th:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 .rktbl tr:last-child td{border-bottom:0}
+.rktbl tr.me{background:var(--selbg);font-weight:700}
+.rankpill{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;background:var(--selbg);border:1px solid var(--blue2);font-weight:600;font-size:15px}
+.rankpill b{font:800 18px "Red Hat Display",sans-serif;color:var(--blue2)}
 .flt{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 12px}
 .flt button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
 .rv{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:10px;background:var(--panel)}
@@ -273,6 +276,10 @@ button.mini{min-height:34px;padding:0 12px;font-size:13px;margin-bottom:10px;whi
     </div>
     <div class="bar" id="rBar"></div>
     <div class="okmsg">✓ Your result has been saved and sent to your teacher.</div>
+    <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+     <div id="rRankPill" class="rankpill">Live Rank: <b>#–</b></div>
+     <button id="bMerit" type="button" class="pri">See Merit List</button>
+    </div>
    </div>
    <div class="stats" id="rStats"></div>
   </div>
@@ -332,7 +339,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const L = 'ABCD';
 const M = window.MotionUI;
-let T = null, Q = [], N = 0, SK = '', S = null, tick = null, saveTimer = null, dirty = false, submitting = false, autoSubmittedOnClose = false, lastQ = -1;
+let T = null, Q = [], N = 0, SK = '', S = null, tick = null, saveTimer = null, dirty = false, submitting = false, autoSubmittedOnClose = false, lastQ = -1, resRankTimer = null;
 
 const store = {
   save() { try { localStorage.setItem(SK, JSON.stringify(S)); } catch (e) {} },
@@ -340,6 +347,7 @@ const store = {
   clear() { try { localStorage.removeItem(SK); } catch (e) {} },
 };
 const show = v => {
+  if (v !== 'vRes') { clearInterval(resRankTimer); resRankTimer = null; }
   for (const x of ['vLoad','vLand','vExam','vRes']) $(x).classList.toggle('hidden', x !== v);
   window.scrollTo(0, 0);
   M?.enterView($(v));
@@ -607,9 +615,25 @@ function showResult() {
   $('rReview').classList.toggle('hidden', !r.key);
   if (r.key) renderReview();
   show('vRes');
+  $('rRankPill').innerHTML = 'Live Rank: <b>#…</b>';
+  refreshMyRank();
+  clearInterval(resRankTimer);
+  resRankTimer = setInterval(() => { if (document.visibilityState === 'visible') refreshMyRank(); }, 15000);
   M?.pulseSelect($('rScore'));
   for (const bar of $('rBar').children) M?.animateBar(bar, bar.style.width);
   M?.staggerIn('#rStats > div', { y: 12, scale: 0.96, step: 0.05 });
+}
+async function refreshMyRank() {
+  if (!S || !S.result) return;
+  try {
+    const qs = S.attemptId ? '&attemptId=' + encodeURIComponent(S.attemptId) : '';
+    const res = await fetch('/api/test?ranks=1' + qs, { cache: 'no-store' });
+    if (!res.ok) return;
+    const d = await res.json();
+    $('rRankPill').innerHTML = d.myRank != null
+      ? `Live Rank: <b>#${d.myRank}</b> out of ${d.totalRanked}`
+      : `Submitted: <b>${d.totalRanked}</b> students`;
+  } catch (e) {}
 }
 function renderReview() {
   const r = S.result;
@@ -634,14 +658,18 @@ $('rAgain').addEventListener('click', () => {
 let rkTimer = null, rkFirst = true;
 async function loadRanks() {
   try {
-    const r = await fetch('/api/test?ranks=1', { cache: 'no-store' });
+    const qs = S && S.attemptId ? '&attemptId=' + encodeURIComponent(S.attemptId) : '';
+    const r = await fetch('/api/test?ranks=1' + qs, { cache: 'no-store' });
     if (!r.ok) throw new Error();
     const d = await r.json();
     const list = d.ranks || [];
     const tm = new Date(d.updatedAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     $('rkMeta').textContent = `Live · ${list.length} submitted · Updated ${tm}`;
+    if (S && S.result && d.myRank != null) {
+      $('rRankPill').innerHTML = `Live Rank: <b>#${d.myRank}</b> out of ${d.totalRanked}`;
+    }
     $('rkRows').innerHTML = list.length
-      ? list.map(x => `<tr><td>#${x.rank}</td><td>${esc(x.name)}</td><td>${esc(x.score)} / ${d.total}</td></tr>`).join('')
+      ? list.map((x, i) => `<tr${i === d.myIndex ? ' class="me"' : ''}><td>#${x.rank}</td><td>${esc(x.name)}${i === d.myIndex ? ' <span style="font-size:12px;color:var(--blue2)">(You)</span>' : ''}</td><td>${esc(x.score)} / ${d.total}</td></tr>`).join('')
       : '<tr><td colspan="3" style="text-align:center;color:var(--mute);padding:24px">No submitted tests yet.</td></tr>';
     if (rkFirst && list.length) {
       rkFirst = false;
@@ -664,6 +692,7 @@ function closeRanks() {
   if (M) M.closeModal($('mRanks')); else $('mRanks').classList.add('hidden');
 }
 $('bRanks').addEventListener('click', openRanks);
+$('bMerit').addEventListener('click', openRanks);
 $('rkRef').addEventListener('click', loadRanks);
 $('rkX').addEventListener('click', closeRanks);
 $('rkClose').addEventListener('click', closeRanks);

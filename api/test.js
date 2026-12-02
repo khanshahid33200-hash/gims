@@ -16,7 +16,9 @@ import {
 export const GET = handle(async request => {
   const url = new URL(request.url);
   if (url.searchParams.get('ranks') === '1') {
-    return json({ title: TEST.title, total: N, updatedAt: Date.now(), ranks: await meritList() });
+    const attemptId = url.searchParams.get('attemptId') || '';
+    const m = await meritList(attemptId);
+    return json({ title: TEST.title, total: N, updatedAt: Date.now(), ...m });
   }
   let s = DEFAULT_SETTINGS, storageError = null;
   try { s = await getSettings(); } catch (e) { storageError = e.message; }
