@@ -90,6 +90,12 @@ td.nm{font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis}
 .st.auto{background:var(--bluebg);color:var(--blue)}
 .st.in_progress{background:var(--ambg);color:var(--amber)}
 .st.late{background:var(--badbg);color:var(--red);margin-left:4px}
+.st.re{background:var(--ambg);color:var(--amber);margin-left:6px}
+.rksub td{background:var(--soft);padding:10px 14px;white-space:normal}
+.rkatts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.rkatt{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:var(--panel-hi);border:1px solid var(--line);font-size:13px}
+.rkatt.first{border-color:rgba(0,122,255,.32);background:var(--bluebg)}
+.rkatt button{min-height:28px;padding:0 10px;font-size:12px;border-radius:8px}
 .empty{padding:30px;text-align:center;color:var(--mute)}
 .an{display:grid;gap:8px}
 .aq{background:var(--panel);backdrop-filter:blur(20px);border:1px solid var(--edge);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:44px minmax(0,1fr) 120px;gap:12px;align-items:center;cursor:pointer;box-shadow:var(--shadow-sm)}
@@ -391,26 +397,75 @@ for (const id of ['q', 'fClass', 'fStatus']) $(id).addEventListener('input', pai
 $('tbody').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); });
 $('tbody').addEventListener('keydown', e => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); } });
 
+const rkOpen = new Set();
+const ord = n => n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : n + 'th';
+function studentGroups() {
+  const fin = D.attempts.filter(done).sort((x, y) => x.startedAt - y.startedAt);
+  const byStu = new Map();
+  for (const a of fin) {
+    const key = String(a.phone || '').replace(/\D/g, '') || String(a.name || '').trim().toLowerCase();
+    let g = byStu.get(key);
+    if (!g) { g = []; byStu.set(key, g); }
+    g.push(a);
+  }
+  const entries = [...byStu.values()].sort((gx, gy) => {
+    const x = gx[0], y = gy[0];
+    return y.score - x.score || x.timeTaken - y.timeTaken || x.startedAt - y.startedAt;
+  });
+  let lastRank = 0;
+  return entries.map((g, i) => {
+    const first = g[0], prev = i > 0 ? entries[i - 1][0] : null;
+    const rank = prev && first.score === prev.score ? lastRank : i + 1;
+    lastRank = rank;
+    const key = String(first.phone || '').replace(/\D/g, '') || first.name.trim().toLowerCase();
+    return { key, rank, first, attempts: g, reattempted: g.length > 1 };
+  });
+}
 function paintRanks() {
-  const R = ranks();
+  const groups = studentGroups();
   const q = $('rkQ').value.trim().toLowerCase(), c = $('rkClass').value;
-  const list = D.attempts.filter(done)
-    .sort((x, y) => (R[x.id] ?? 1e9) - (R[y.id] ?? 1e9) || x.timeTaken - y.timeTaken || x.startedAt - y.startedAt)
-    .filter(a => (!q || [a.name, a.city].some(x => String(x || '').toLowerCase().includes(q))) && (!c || classOf(a) === c));
-  $('rkCount').textContent = `${list.length} submitted student${list.length === 1 ? '' : 's'}`;
-  $('rkBody').innerHTML = list.map(a => `<tr data-id="${esc(a.id)}" tabindex="0">
-    <td class="num"><b>#${R[a.id]}</b></td>
-    <td class="nm" title="${esc(a.name)}">${esc(a.name)}</td>
-    <td>${esc(classOf(a))}</td>
-    <td class="num"><b>${esc(a.score)}</b> / ${D.test.total}</td>
-    <td class="num">${acc(a)}%</td>
-    <td class="num">${fmtT(a.timeTaken)}</td>
-    <td><span class="st ${a.status}">${stLabel[a.status]}</span>${a.late ? '<span class="st late">Late</span>' : ''}</td></tr>`
-  ).join('') || `<tr><td colspan="7" class="empty">${D.attempts.some(done) ? 'No ranked students match these filters.' : 'No submitted students yet.'}</td></tr>`;
+  const list = groups.filter(g =>
+    (!q || [g.first.name, g.first.city, g.first.phone].some(x => String(x || '').toLowerCase().includes(q))) &&
+    (!c || classOf(g.first) === c));
+  $('rkCount').textContent = `${list.length} student${list.length === 1 ? '' : 's'} (ranked by 1st attempt)`;
+  $('rkBody').innerHTML = list.map(g => {
+    const a = g.first;
+    const isOpen = g.reattempted && rkOpen.has(g.key);
+    return `<tr data-rk="${esc(g.key)}" data-id="${esc(a.id)}" data-re="${g.reattempted ? '1' : '0'}" tabindex="0">
+      <td class="num"><b>#${g.rank}</b></td>
+      <td class="nm" title="${esc(a.name)}">${esc(a.name)}${g.reattempted ? `<span class="st re">Reattempted (×${g.attempts.length}) ▾</span>` : ''}</td>
+      <td>${esc(classOf(a))}</td>
+      <td class="num"><b>${esc(a.score)}</b> / ${D.test.total}</td>
+      <td class="num">${acc(a)}%</td>
+      <td class="num">${fmtT(a.timeTaken)}</td>
+      <td><span class="st ${a.status}">${stLabel[a.status]}</span>${a.late ? '<span class="st late">Late</span>' : ''}</td></tr>` +
+      (g.reattempted ? `<tr class="rksub${isOpen ? '' : ' hidden'}" data-rksub="${esc(g.key)}"><td colspan="7"><div class="rkatts">${g.attempts.map((at, idx) => `<span class="rkatt${idx === 0 ? ' first' : ''}"><span>${ord(idx + 1)} Attempt${idx === 0 ? ' (Rank)' : ''}:</span><b>${esc(at.score)} / ${D.test.total}</b><span class="muted">(${acc(at)}% · ${fmtT(at.timeTaken)})</span><button type="button" data-open-id="${esc(at.id)}">View details</button></span>`).join('')}</div></td></tr>` : '');
+  }).join('') || `<tr><td colspan="7" class="empty">${groups.length ? 'No ranked students match these filters.' : 'No submitted students yet.'}</td></tr>`;
 }
 for (const id of ['rkQ', 'rkClass']) $(id).addEventListener('input', paintRanks);
-$('rkBody').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); });
-$('rkBody').addEventListener('keydown', e => { if (e.key === 'Enter') { const tr = e.target.closest('tr[data-id]'); if (tr) openDetail(tr.dataset.id); } });
+$('rkBody').addEventListener('click', e => {
+  const btn = e.target.closest('button[data-open-id]');
+  if (btn) { openDetail(btn.dataset.openId); return; }
+  const tr = e.target.closest('tr[data-rk]');
+  if (!tr) return;
+  if (tr.dataset.re === '1') {
+    const k = tr.dataset.rk;
+    if (rkOpen.has(k)) rkOpen.delete(k); else rkOpen.add(k);
+    const sub = $('rkBody').querySelector(`tr[data-rksub="${CSS.escape(k)}"]`);
+    if (sub) {
+      sub.classList.toggle('hidden', !rkOpen.has(k));
+      if (rkOpen.has(k)) M?.expandSection(sub);
+    }
+  } else {
+    openDetail(tr.dataset.id);
+  }
+});
+$('rkBody').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const tr = e.target.closest('tr[data-rk]');
+    if (tr) tr.click();
+  }
+});
 
 // ---------- detail ----------
 function openDetail(id) {

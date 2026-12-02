@@ -175,6 +175,14 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid rgba(
 .tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;letter-spacing:.03em;text-transform:uppercase}
 .tag.you{background:var(--ios-blue);color:#fff}
 .tag.new{background:#16a34a;color:#fff}
+.tag.re{background:rgba(245,158,11,.16);color:#b45309;border:1px solid rgba(245,158,11,.32)}
+.row.clickable{cursor:pointer}
+.attpanel{grid-column:1/-1;margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.78);border:1px solid rgba(245,158,11,.28);display:flex;flex-wrap:wrap;gap:8px}
+.attchip{padding:6px 11px;border-radius:10px;background:rgba(248,250,252,.95);border:1px solid var(--line);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.attchip.first{border-color:rgba(0,122,255,.32);background:rgba(0,122,255,.07)}
+.attchip b{font-family:"Red Hat Display",sans-serif;color:#0f172a}
+.chev{font-size:11px;color:var(--mute);margin-left:2px;transition:transform .2s}
+.row.open .chev{transform:rotate(180deg)}
 
 .sccol .scmain{font:800 16px "Red Hat Display",sans-serif;font-variant-numeric:tabular-nums;color:#0f172a}
 .sccol .scsub{font-size:12px;color:var(--mute)}
@@ -277,6 +285,14 @@ let total = 100, list = [], myIndex = -1, myAttemptId = '';
 let firstLoad = true, prevCount = 0;
 const prevRankByName = new Map();
 let newKeys = new Set(), rankDiffs = new Map();
+const openKeys = new Set();
+
+const fmtTime = ms => {
+  if (ms == null) return '';
+  const s = Math.max(0, Math.floor(ms / 1000));
+  return Math.floor(s / 3600) + ':' + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+};
+const ord = n => n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : n + 'th';
 
 const initials = n => String(n || '?').trim().split(/\s+/).map(w => w[0] || '').slice(0, 2).join('').toUpperCase() || '?';
 const avStyle = i => { const [b, c] = AV_PAL[i % AV_PAL.length]; return `background:${b};color:${c}`; };
@@ -311,7 +327,7 @@ async function fetchRanks() {
 
     if (d.myRank != null && myIndex >= 0 && list[myIndex]) {
       $('myBanner').classList.remove('hidden');
-      $('myName').textContent = `${list[myIndex].name}${list[myIndex].city ? ' · ' + list[myIndex].city : ''}`;
+      $('myName').textContent = `${list[myIndex].name}${list[myIndex].city ? ' · ' + list[myIndex].city : ''}${list[myIndex].reattempted ? ' · Ranked by 1st attempt' : ''}`;
       $('myRank').textContent = '#' + d.myRank;
       $('myOf').textContent = `of ${d.totalRanked}`;
       $('myScore').textContent = `${list[myIndex].score} / ${total}`;
@@ -353,14 +369,16 @@ function paint() {
   const top5Wrap = $('top5Wrap');
   if (n > 0) {
     top5Wrap.classList.remove('hidden');
-    $('top5').innerHTML = list.slice(0, 5).map((x, idx) => `
-      <div class="t5 r${idx + 1}">
+    $('top5').innerHTML = list.slice(0, 5).map((x, idx) => {
+      const key = `${x.name}|${x.city}`.toLowerCase();
+      return `<div class="t5 r${idx + 1}"${x.reattempted ? ` data-rkey="${esc(key)}" style="cursor:pointer" title="Reattempted — click to view all scores"` : ''}>
         <div class="rkchip">#${x.rank}</div>
         <div class="info">
           <div class="t5name" title="${esc(x.name)}">${esc(x.name)}</div>
-          <div class="t5sub"><b>${esc(x.score)}/${total}</b> · ${esc(x.city || '–')}</div>
+          <div class="t5sub"><b>${esc(x.score)}/${total}</b> · ${esc(x.city || '–')}${x.reattempted ? ' · <span style="color:#b45309">Reattempted</span>' : ''}</div>
         </div>
-      </div>`).join('');
+      </div>`;
+    }).join('');
   } else {
     top5Wrap.classList.add('hidden');
   }
@@ -375,8 +393,10 @@ function paint() {
     const isNew = newKeys.has(key);
     const diff = rankDiffs.get(key) || 0;
     const isMe = x.i === myIndex;
+    const isOpen = x.reattempted && openKeys.has(key);
     const pct = Math.max(0, Math.round((x.score / total) * 100));
-    return `<div class="row${isMe ? ' me' : ''}${isNew ? ' fresh' : ''}">
+    const atts = x.attempts || [];
+    return `<div class="row${isMe ? ' me' : ''}${isNew ? ' fresh' : ''}${x.reattempted ? ' clickable' : ''}${isOpen ? ' open' : ''}"${x.reattempted ? ` data-rkey="${esc(key)}" tabindex="0" role="button" aria-expanded="${isOpen}"` : ''}>
       <div class="rkcol">
         <span class="rkring${x.rank <= 5 ? ' top' : ''}">${x.rank}</span>
         <span>#${x.rank}</span>
@@ -385,16 +405,17 @@ function paint() {
       <div class="nmcol">
         <div class="av" style="${avStyle(x.i)}">${esc(initials(x.name))}</div>
         <div class="nmtext">
-          <div class="nmmain"><span>${esc(x.name)}</span>${isMe ? '<span class="tag you">You</span>' : ''}${isNew ? '<span class="tag new">New</span>' : ''}</div>
-          <div class="nmsub">${x.rank <= 5 ? 'Top 5 Merit' : 'Submitted'}</div>
+          <div class="nmmain"><span>${esc(x.name)}</span>${isMe ? '<span class="tag you">You</span>' : ''}${x.reattempted ? '<span class="tag re">Reattempted <span class="chev">▾</span></span>' : ''}${isNew ? '<span class="tag new">New</span>' : ''}</div>
+          <div class="nmsub">${x.reattempted ? 'Ranked by 1st attempt · Click to see all scores' : (x.rank <= 5 ? 'Top 5 Merit' : 'Submitted')}</div>
         </div>
       </div>
       <div class="sccol">
         <div class="scmain">${esc(x.score)}</div>
-        <div class="scsub">out of ${total}</div>
+        <div class="scsub">${x.reattempted ? '1st attempt / ' + total : 'out of ' + total}</div>
       </div>
       <div class="citycol"><i class="cdot${x.rank <= 5 ? ' top' : ''}"></i><span>${esc(x.city || '–')}</span></div>
       <div class="actcol"><span class="pctpill">${pct}%</span></div>
+      ${x.reattempted ? `<div class="attpanel${isOpen ? '' : ' hidden'}">${atts.map(a => `<div class="attchip${a.n === 1 ? ' first' : ''}"><span>${ord(a.n)} Attempt${a.n === 1 ? ' (Merit)' : ''}:</span><b>${esc(a.score)} / ${total}</b>${a.timeTaken != null ? `<span style="color:var(--mute);font-size:12px">(${fmtTime(a.timeTaken)})</span>` : ''}</div>`).join('')}</div>` : ''}
     </div>`;
   }).join('') : `<div class="empty">${n ? 'No student matches that search.' : 'No submitted results yet. Rankings appear live as students submit.'}</div>`;
 
@@ -403,6 +424,48 @@ function paint() {
     M?.staggerIn('#rows .row', { y: 10, scale: 0.99, step: 0.022, limit: 16, startDelay: 0.1 });
   }
 }
+
+function toggleKey(key, rowEl) {
+  if (!key) return;
+  if (openKeys.has(key)) openKeys.delete(key); else openKeys.add(key);
+  if (rowEl && rowEl.classList.contains('row')) {
+    const isOpen = openKeys.has(key);
+    rowEl.classList.toggle('open', isOpen);
+    rowEl.setAttribute('aria-expanded', String(isOpen));
+    const panel = rowEl.querySelector('.attpanel');
+    if (panel) {
+      panel.classList.toggle('hidden', !isOpen);
+      if (isOpen) M?.expandSection(panel);
+    }
+  } else {
+    paint();
+    const target = $('rows').querySelector(`.row[data-rkey="${CSS.escape(key)}"]`);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+
+$('rows').addEventListener('click', e => {
+  const row = e.target.closest('.row[data-rkey]');
+  if (row) toggleKey(row.dataset.rkey, row);
+});
+$('rows').addEventListener('keydown', e => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    const row = e.target.closest('.row[data-rkey]');
+    if (row) { e.preventDefault(); toggleKey(row.dataset.rkey, row); }
+  }
+});
+$('top5').addEventListener('click', e => {
+  const card = e.target.closest('.t5[data-rkey]');
+  if (card) {
+    if (!openKeys.has(card.dataset.rkey)) openKeys.add(card.dataset.rkey);
+    paint();
+    const target = $('rows').querySelector(`.row[data-rkey="${CSS.escape(card.dataset.rkey)}"]`);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      M?.expandSection(target.querySelector('.attpanel'));
+    }
+  }
+});
 
 $('q').addEventListener('input', paint);
 $('bRefresh').addEventListener('click', fetchRanks);

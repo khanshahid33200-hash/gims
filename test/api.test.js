@@ -76,22 +76,35 @@ await test('submit scores on the server and is idempotent', async () => {
   const me = rk.ranks[rk.myIndex];
   assert.equal(me.name, 'Asha Verma');
   assert.equal(me.score, 97.75);
-  assert.deepEqual(Object.keys(me).sort(), ['name', 'rank', 'score']);
+  assert.equal(me.reattempted, false);
+  assert.deepEqual(Object.keys(me).sort(), ['name', 'rank', 'reattempted', 'score']);
   const rkd = await (await testApi.GET(new Request('http://x/api/test?ranks=1&details=1&attemptId=' + id))).json();
   const med = rkd.ranks[rkd.myIndex];
   assert.equal(med.city, 'Noida');
-  assert.deepEqual(Object.keys(med).sort(), ['city', 'name', 'rank', 'score']);
+  assert.deepEqual(Object.keys(med).sort(), ['city', 'name', 'rank', 'reattempted', 'score']);
 });
 
 await test('reattempt is allowed by default: a finished student can start a fresh attempt', async () => {
   const first = await T(stu({ phone: '9000000077', name: 'Retry Kid' }));
-  const done1 = await T({ action: 'submit', attemptId: first.body.attemptId, answers: Array(100).fill(0) });
+  const ans1 = Array(100).fill(null); ans1[0] = QUESTIONS[0].a; ans1[1] = QUESTIONS[1].a; // 1st score = 2
+  const done1 = await T({ action: 'submit', attemptId: first.body.attemptId, answers: ans1 });
   assert.ok(done1.body.result.canRetake);
+  assert.equal(done1.body.result.score, 2);
   const second = await T(stu({ phone: '9000000077', name: 'Retry Kid' }));
   assert.equal(second.status, 200); assert.ok(!second.body.finished);
   assert.notEqual(second.body.attemptId, first.body.attemptId);
   assert.ok(second.body.answers.every(a => a === null)); // fresh, blank answers
-  await T({ action: 'submit', attemptId: second.body.attemptId, answers: Array(100).fill(1) });
+  const ans2 = Array(100).fill(null); ans2[0] = QUESTIONS[0].a; // 2nd score = 1
+  await T({ action: 'submit', attemptId: second.body.attemptId, answers: ans2 });
+  const rk = await (await testApi.GET(new Request('http://x/api/test?ranks=1&details=1&attemptId=' + second.body.attemptId))).json();
+  const matches = rk.ranks.filter(x => x.name === 'Retry Kid');
+  assert.equal(matches.length, 1);
+  assert.equal(matches[0].score, 2); // ranked by 1st attempt
+  assert.equal(matches[0].reattempted, true);
+  assert.equal(matches[0].attempts.length, 2);
+  assert.equal(matches[0].attempts[0].score, 2);
+  assert.equal(matches[0].attempts[1].score, 1);
+  assert.equal(rk.myRank, matches[0].rank);
 });
 
 await test('one attempt per mobile number: same student gets their result back', async () => {
