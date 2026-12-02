@@ -22,6 +22,7 @@ const outBytes = fs.statSync(outfile).size;
 
 const requiredFiles = [
   'public/index.html',
+  'public/rank.html',
   'public/mrshahidbabu.html',
   'public/motion-ui.js',
   'api/test.js',
@@ -45,7 +46,7 @@ for (const rel of requiredFiles) {
   }
 }
 
-for (const page of ['public/index.html', 'public/mrshahidbabu.html']) {
+for (const page of ['public/index.html', 'public/rank.html', 'public/mrshahidbabu.html']) {
   const html = fs.readFileSync(path.join(root, page), 'utf8');
   if (!html.includes('/motion-ui.js')) {
     throw new Error(`${page} does not reference /motion-ui.js`);
