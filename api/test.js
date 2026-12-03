@@ -19,7 +19,14 @@ export const GET = handle(async request => {
     const attemptId = url.searchParams.get('attemptId') || '';
     const withCity = url.searchParams.get('details') === '1';
     const m = await meritList(attemptId, withCity);
-    return json({ title: TEST.title, total: N, updatedAt: Date.now(), ...m });
+    const body = JSON.stringify({ title: TEST.title, total: N, updatedAt: Date.now(), ...m });
+    return new Response(body, {
+      status: 200,
+      headers: {
+        'content-type': 'application/json; charset=utf-8',
+        'cache-control': attemptId ? 'no-store' : 'public, s-maxage=15, stale-while-revalidate=30',
+      },
+    });
   }
   let s = DEFAULT_SETTINGS, storageError = null;
   try { s = await getSettings(); } catch (e) { storageError = e.message; }

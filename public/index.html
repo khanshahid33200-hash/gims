@@ -677,7 +677,7 @@ function showResult() {
   $('rRankPill').innerHTML = 'Live Rank: <b>#…</b>';
   refreshMyRank();
   clearInterval(resRankTimer);
-  resRankTimer = setInterval(() => { if (document.visibilityState === 'visible') refreshMyRank(); }, 15000);
+  resRankTimer = setInterval(() => { if (document.visibilityState === 'visible') refreshMyRank(); }, 45000);
   M?.pulseSelect($('rScore'));
   for (const bar of $('rBar').children) M?.animateBar(bar, bar.style.width);
   M?.staggerIn('#rStats > div', { y: 12, scale: 0.96, step: 0.05 });
@@ -769,7 +769,7 @@ function openRanks() {
   if (M) M.openModal($('mRanks')); else $('mRanks').classList.remove('hidden');
   loadRanks();
   clearInterval(rkTimer);
-  rkTimer = setInterval(() => { if (document.visibilityState === 'visible') loadRanks(); }, 10000);
+  rkTimer = setInterval(() => { if (document.visibilityState === 'visible') loadRanks(); }, 30000);
 }
 function closeRanks() {
   clearInterval(rkTimer); rkTimer = null;
