@@ -85,12 +85,18 @@ await test('submit scores on the server and is idempotent', async () => {
   assert.deepEqual(Object.keys(med).sort(), ['city', 'name', 'rank', 'reattempted', 'score']);
 });
 
-await test('reattempt is allowed by default: a finished student can start a fresh attempt', async () => {
+await test('reattempt is allowed by default: rank stays by first attempt when >= 1 min & manual, else 2nd attempt', async () => {
   const first = await T(stu({ phone: '9000000077', name: 'Retry Kid' }));
   const ans1 = Array(100).fill(null); ans1[0] = QUESTIONS[0].a; ans1[1] = QUESTIONS[1].a; // 1st score = 2
   const done1 = await T({ action: 'submit', attemptId: first.body.attemptId, answers: ans1 });
   assert.ok(done1.body.result.canRetake);
   assert.equal(done1.body.result.score, 2);
+  // Simulate 1st attempt taking 2 minutes (>= 60s) so 1st attempt is valid
+  const key = 'mt:gims-mock-1:attempts';
+  const a1 = JSON.parse(await store.hget(key, first.body.attemptId));
+  a1.startedAt -= 120_000; a1.timeTaken = 120_000;
+  await store.hset(key, a1.id, JSON.stringify(a1));
+
   const second = await T(stu({ phone: '9000000077', name: 'Retry Kid' }));
   assert.equal(second.status, 200); assert.ok(!second.body.finished);
   assert.notEqual(second.body.attemptId, first.body.attemptId);
@@ -101,11 +107,26 @@ await test('reattempt is allowed by default: a finished student can start a fres
   const matches = rk.ranks.filter(x => x.name === 'Retry Kid');
   assert.equal(matches.length, 1);
   assert.equal(matches[0].score, 2); // ranked by 1st attempt
+  assert.equal(matches[0].meritAttempt, 1);
   assert.equal(matches[0].reattempted, true);
   assert.equal(matches[0].attempts.length, 2);
-  assert.equal(matches[0].attempts[0].score, 2);
-  assert.equal(matches[0].attempts[1].score, 1);
+  assert.equal(matches[0].attempts[0].merit, true);
+  assert.equal(matches[0].attempts[1].merit, false);
   assert.equal(rk.myRank, matches[0].rank);
+
+  // Student whose 1st attempt ended under 1 minute or via autoClosed/refresh uses 2nd attempt in merit list
+  const quick1 = await T(stu({ phone: '9000000088', name: 'Refresh Kid' }));
+  await T({ action: 'submit', attemptId: quick1.body.attemptId, answers: Array(100).fill(null), reason: 'close' });
+  const quick2 = await T(stu({ phone: '9000000088', name: 'Refresh Kid' }));
+  const ansQ2 = Array(100).fill(null); ansQ2[0] = QUESTIONS[0].a; ansQ2[1] = QUESTIONS[1].a; ansQ2[2] = QUESTIONS[2].a; // score = 3
+  await T({ action: 'submit', attemptId: quick2.body.attemptId, answers: ansQ2 });
+  const rk2 = await (await testApi.GET(new Request('http://x/api/test?ranks=1&details=1&attemptId=' + quick2.body.attemptId))).json();
+  const rf = rk2.ranks.find(x => x.name === 'Refresh Kid');
+  assert.equal(rf.score, 3); // 2nd attempt counts for merit
+  assert.equal(rf.meritAttempt, 2);
+  assert.equal(rf.reattempted, true);
+  assert.equal(rf.attempts[0].merit, false);
+  assert.equal(rf.attempts[1].merit, true);
 });
 
 await test('one attempt per mobile number: same student gets their result back', async () => {
@@ -125,7 +146,7 @@ await test('admin login', async () => {
   const r = await A({ action: 'login', email: ' boss@example.com ', password: 'secret-pw' });
   tok = r.body.token; assert.ok(tok);
   const d = await A({ action: 'data' }, tok);
-  assert.equal(d.status, 200); assert.equal(d.body.attempts.length, 4);
+  assert.equal(d.status, 200); assert.equal(d.body.attempts.length, 6);
   const asha = d.body.attempts.find(a => a.id === id);
   assert.equal(asha.status, 'submitted'); assert.equal(asha.city, 'Noida');
 });

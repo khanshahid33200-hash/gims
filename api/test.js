@@ -108,7 +108,7 @@ async function submit(b) {
   const a = await loadAttempt(b.attemptId);
   if (!a) throw new HttpError(404, 'Your attempt was not found. It may have been reset by your teacher.', { gone: true });
   if (a.status === 'in_progress') {
-    finalize(a, b.answers, 'submitted');
+    finalize(a, b.answers, 'submitted', b.reason);
     await putAttempt(a);
   }
   return { result: resultFor(a, s) };

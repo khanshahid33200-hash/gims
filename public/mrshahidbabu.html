@@ -426,6 +426,7 @@ $('tbody').addEventListener('keydown', e => { if (e.key === 'Enter') { const tr 
 
 const rkOpen = new Set();
 const ord = n => n === 1 ? '1st' : n === 2 ? '2nd' : n === 3 ? '3rd' : n + 'th';
+const isVoidFirst = a => !!a && (a.autoClosed === true || a.status === 'auto' || (a.timeTaken != null && a.timeTaken < 60_000));
 function studentGroups() {
   const fin = D.attempts.filter(done).sort((x, y) => x.startedAt - y.startedAt);
   const byStu = new Map();
@@ -435,17 +436,20 @@ function studentGroups() {
     if (!g) { g = []; byStu.set(key, g); }
     g.push(a);
   }
-  const entries = [...byStu.values()].sort((gx, gy) => {
-    const x = gx[0], y = gy[0];
+  const entries = [...byStu.values()].map(g => {
+    const meritIdx = g.length > 1 && isVoidFirst(g[0]) ? 1 : 0;
+    return { g, meritIdx, merit: g[meritIdx] };
+  }).sort((ax, ay) => {
+    const x = ax.merit, y = ay.merit;
     return y.score - x.score || x.timeTaken - y.timeTaken || x.startedAt - y.startedAt;
   });
   let lastRank = 0;
-  return entries.map((g, i) => {
-    const first = g[0], prev = i > 0 ? entries[i - 1][0] : null;
-    const rank = prev && first.score === prev.score ? lastRank : i + 1;
+  return entries.map(({ g, meritIdx, merit }, i) => {
+    const prev = i > 0 ? entries[i - 1].merit : null;
+    const rank = prev && merit.score === prev.score ? lastRank : i + 1;
     lastRank = rank;
-    const key = studentKey(first);
-    return { key, rank, first, attempts: g, reattempted: g.length > 1 };
+    const key = studentKey(merit);
+    return { key, rank, first: merit, meritIdx, attempts: g, reattempted: g.length > 1 };
   });
 }
 function paintRanks() {
@@ -454,19 +458,19 @@ function paintRanks() {
   const list = groups.filter(g =>
     (!q || [g.first.name, g.first.city, g.first.phone].some(x => String(x || '').toLowerCase().includes(q))) &&
     (!c || classOf(g.first) === c));
-  $('rkCount').textContent = `${list.length} student${list.length === 1 ? '' : 's'} (ranked by 1st attempt)`;
+  $('rkCount').textContent = `${list.length} student${list.length === 1 ? '' : 's'} (ranked by merit rule)`;
   $('rkBody').innerHTML = list.map(g => {
     const a = g.first;
     const isOpen = g.reattempted && rkOpen.has(g.key);
     return `<tr data-rk="${esc(g.key)}" data-id="${esc(a.id)}" data-re="${g.reattempted ? '1' : '0'}" tabindex="0">
       <td class="num"><b>#${g.rank}</b></td>
-      <td class="nm" title="${esc(a.name)}">${esc(a.name)}${g.reattempted ? `<span class="st re">Reattempted (×${g.attempts.length}) ▾</span>` : ''}</td>
+      <td class="nm" title="${esc(a.name)}">${esc(a.name)}${g.reattempted ? `<span class="st re">Reattempted (×${g.attempts.length}${g.meritIdx === 1 ? ' · 2nd merit' : ''}) ▾</span>` : ''}</td>
       <td>${esc(classOf(a))}</td>
       <td class="num"><b>${esc(a.score)}</b> / ${D.test.total}</td>
       <td class="num">${acc(a)}%</td>
       <td class="num">${fmtT(a.timeTaken)}</td>
       <td><span class="st ${a.status}">${stLabel[a.status]}</span>${a.late ? '<span class="st late">Late</span>' : ''}</td></tr>` +
-      (g.reattempted ? `<tr class="rksub${isOpen ? '' : ' hidden'}" data-rksub="${esc(g.key)}"><td colspan="7"><div class="rkatts">${g.attempts.map((at, idx) => `<span class="rkatt${idx === 0 ? ' first' : ''}"><span>${ord(idx + 1)} Attempt${idx === 0 ? ' (Rank)' : ''}:</span><b>${esc(at.score)} / ${D.test.total}</b><span class="muted">(${acc(at)}% · ${fmtT(at.timeTaken)})</span><button type="button" data-open-id="${esc(at.id)}">View details</button></span>`).join('')}</div></td></tr>` : '');
+      (g.reattempted ? `<tr class="rksub${isOpen ? '' : ' hidden'}" data-rksub="${esc(g.key)}"><td colspan="7"><div class="rkatts">${g.attempts.map((at, idx) => `<span class="rkatt${idx === g.meritIdx ? ' first' : ''}"><span>${ord(idx + 1)} Attempt${idx === g.meritIdx ? ' (Rank)' : (idx === 0 && g.meritIdx === 1 ? ' (Void)' : '')}:</span><b>${esc(at.score)} / ${D.test.total}</b><span class="muted">(${acc(at)}% · ${fmtT(at.timeTaken)})</span><button type="button" data-open-id="${esc(at.id)}">View details</button></span>`).join('')}</div></td></tr>` : '');
   }).join('') || `<tr><td colspan="7" class="empty">${groups.length ? 'No ranked students match these filters.' : 'No submitted students yet.'}</td></tr>`;
 }
 for (const id of ['rkQ', 'rkClass']) $(id).addEventListener('input', paintRanks);
