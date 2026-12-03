@@ -357,9 +357,10 @@ function paint() {
   $('hOpen').className = 'pill ' + (D.settings.open ? 'on' : 'off');
   $('hOpen').textContent = D.settings.open ? 'Test open' : 'Test closed';
   const sb = $('storeBanner');
-  sb.classList.toggle('hidden', D.storage === 'redis');
-  sb.textContent = D.storage === 'file' ? 'Testing mode: results are saved in a local file on this computer. After deploying to Vercel, connect Upstash Redis so results are stored online.' : '';
-  $('storeInfo').textContent = D.storage === 'redis' ? 'Results are stored online in Upstash Redis.' : 'Results are stored in a local test file (.data/db.json).';
+  const online = D.storage === 'redis' || D.storage === 'postgres';
+  sb.classList.toggle('hidden', online);
+  sb.textContent = D.storage === 'file' ? 'Testing mode: results are saved in a local file on this computer. After deploying to Vercel, connect Supabase or Redis so results are stored online.' : '';
+  $('storeInfo').textContent = D.storage === 'postgres' ? 'Results are stored online in Supabase Postgres.' : D.storage === 'redis' ? 'Results are stored online in Upstash Redis.' : 'Results are stored in a local test file (.data/db.json).';
   $('stuLink').value = location.origin + '/';
 
   const uniqueRegistered = new Set(D.attempts.map(studentKey)).size;

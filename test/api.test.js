@@ -8,6 +8,7 @@ const origCwd = process.cwd();
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mocktest-'));
 process.chdir(tmp);
 delete process.env.KV_REST_API_URL; delete process.env.UPSTASH_REDIS_REST_URL; delete process.env.VERCEL;
+delete process.env.POSTGRES_URL; delete process.env.POSTGRES_URL_NON_POOLING; delete process.env.DATABASE_URL;
 process.env.ADMIN_EMAIL = 'Boss@Example.com';
 process.env.ADMIN_PASSWORD = 'secret-pw';
 
