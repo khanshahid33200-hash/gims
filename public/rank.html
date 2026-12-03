@@ -326,13 +326,11 @@ async function fetchRanks() {
     $('updText').textContent = `Updated ${tm}`;
 
     if (d.myRank != null && myIndex >= 0 && list[myIndex]) {
-      const me = list[myIndex];
-      const mAtt = me.meritAttempt || 1;
       $('myBanner').classList.remove('hidden');
-      $('myName').textContent = `${me.name}${me.city ? ' · ' + me.city : ''}${me.reattempted ? ` · Ranked by ${ord(mAtt)} attempt` : ''}`;
+      $('myName').textContent = `${list[myIndex].name}${list[myIndex].city ? ' · ' + list[myIndex].city : ''}${list[myIndex].reattempted ? ' · Ranked by 1st attempt' : ''}`;
       $('myRank').textContent = '#' + d.myRank;
       $('myOf').textContent = `of ${d.totalRanked}`;
-      $('myScore').textContent = `${me.score} / ${total}`;
+      $('myScore').textContent = `${list[myIndex].score} / ${total}`;
     } else {
       $('myBanner').classList.add('hidden');
     }
@@ -408,16 +406,16 @@ function paint() {
         <div class="av" style="${avStyle(x.i)}">${esc(initials(x.name))}</div>
         <div class="nmtext">
           <div class="nmmain"><span>${esc(x.name)}</span>${isMe ? '<span class="tag you">You</span>' : ''}${x.reattempted ? '<span class="tag re">Reattempted <span class="chev">▾</span></span>' : ''}${isNew ? '<span class="tag new">New</span>' : ''}</div>
-          <div class="nmsub">${x.reattempted ? `Ranked by ${ord(x.meritAttempt || 1)} attempt · Click to see all scores` : (x.rank <= 5 ? 'Top 5 Merit' : 'Submitted')}</div>
+          <div class="nmsub">${x.reattempted ? 'Ranked by 1st attempt · Click to see all scores' : (x.rank <= 5 ? 'Top 5 Merit' : 'Submitted')}</div>
         </div>
       </div>
       <div class="sccol">
         <div class="scmain">${esc(x.score)}</div>
-        <div class="scsub">${x.reattempted ? ord(x.meritAttempt || 1) + ' attempt / ' + total : 'out of ' + total}</div>
+        <div class="scsub">${x.reattempted ? '1st attempt / ' + total : 'out of ' + total}</div>
       </div>
       <div class="citycol"><i class="cdot${x.rank <= 5 ? ' top' : ''}"></i><span>${esc(x.city || '–')}</span></div>
       <div class="actcol"><span class="pctpill">${pct}%</span></div>
-      ${x.reattempted ? `<div class="attpanel${isOpen ? '' : ' hidden'}">${atts.map(a => `<div class="attchip${a.merit ? ' first' : ''}"><span>${ord(a.n)} Attempt${a.merit ? ' (Merit)' : (a.n === 1 && (x.meritAttempt || 1) === 2 ? ' (Void)' : '')}:</span><b>${esc(a.score)} / ${total}</b>${a.timeTaken != null ? `<span style="color:var(--mute);font-size:12px">(${fmtTime(a.timeTaken)})</span>` : ''}</div>`).join('')}</div>` : ''}
+      ${x.reattempted ? `<div class="attpanel${isOpen ? '' : ' hidden'}">${atts.map(a => `<div class="attchip${a.n === 1 ? ' first' : ''}"><span>${ord(a.n)} Attempt${a.n === 1 ? ' (Merit)' : ''}:</span><b>${esc(a.score)} / ${total}</b>${a.timeTaken != null ? `<span style="color:var(--mute);font-size:12px">(${fmtTime(a.timeTaken)})</span>` : ''}</div>`).join('')}</div>` : ''}
     </div>`;
   }).join('') : `<div class="empty">${n ? 'No student matches that search.' : 'No submitted results yet. Rankings appear live as students submit.'}</div>`;
 

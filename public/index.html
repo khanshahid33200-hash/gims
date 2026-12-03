@@ -551,7 +551,7 @@ function submitOnClose() {
   dirty = false;
   S.pendingSubmit = true;
   store.save();
-  const payload = JSON.stringify({ action: 'submit', attemptId: S.attemptId, answers: S.ans, reason: 'close' });
+  const payload = JSON.stringify({ action: 'submit', attemptId: S.attemptId, answers: S.ans });
   const ok = navigator.sendBeacon && navigator.sendBeacon('/api/test', new Blob([payload], { type: 'application/json' }));
   if (!ok) {
     fetch('/api/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true }).catch(() => {});
@@ -691,11 +691,9 @@ async function refreshMyRank() {
     const res = await fetch('/api/test?ranks=1' + qs, { cache: 'no-store' });
     if (!res.ok) return;
     const d = await res.json();
-    const row = d.myIndex >= 0 ? d.ranks?.[d.myIndex] : null;
-    const isRe = row?.reattempted;
-    const mAtt = row?.meritAttempt || 1;
+    const isRe = d.myIndex >= 0 && d.ranks?.[d.myIndex]?.reattempted;
     $('rRankPill').innerHTML = d.myRank != null
-      ? `Live Rank${isRe ? ` (${ord(mAtt)} attempt)` : ''}: <b>#${d.myRank}</b> out of ${d.totalRanked}`
+      ? `Live Rank${isRe ? ' (1st attempt)' : ''}: <b>#${d.myRank}</b> out of ${d.totalRanked}`
       : `Submitted: <b>${d.totalRanked}</b> students`;
   } catch (e) {}
 }
@@ -732,10 +730,8 @@ async function loadRanks() {
     const tm = new Date(d.updatedAt || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     $('rkMeta').textContent = `Live · ${list.length} submitted · Updated ${tm}`;
     if (S && S.result && d.myRank != null) {
-      const row = d.myIndex >= 0 ? list[d.myIndex] : null;
-      const isRe = row?.reattempted;
-      const mAtt = row?.meritAttempt || 1;
-      $('rRankPill').innerHTML = `Live Rank${isRe ? ` (${ord(mAtt)} attempt)` : ''}: <b>#${d.myRank}</b> out of ${d.totalRanked}`;
+      const isRe = d.myIndex >= 0 && list[d.myIndex]?.reattempted;
+      $('rRankPill').innerHTML = `Live Rank${isRe ? ' (1st attempt)' : ''}: <b>#${d.myRank}</b> out of ${d.totalRanked}`;
     }
     $('rkRows').innerHTML = list.length
       ? list.map((x, i) => {
@@ -745,7 +741,7 @@ async function loadRanks() {
             <td>#${x.rank}</td>
             <td>${esc(x.name)}${i === d.myIndex ? ' <span style="font-size:12px;color:var(--blue2)">(You)</span>' : ''}${x.reattempted ? '<span class="retag">Reattempted ▾</span>' : ''}</td>
             <td>${esc(x.score)} / ${d.total}</td>
-          </tr>${x.reattempted ? `<tr class="rdet${isOpen ? '' : ' hidden'}" data-rdet="${i}"><td colspan="3">${atts.map(a => `${ord(a.n)} Attempt${a.merit ? ' (Merit)' : ''}: <b>${esc(a.score)} / ${d.total}</b>`).join(' &nbsp;·&nbsp; ')}</td></tr>` : ''}`;
+          </tr>${x.reattempted ? `<tr class="rdet${isOpen ? '' : ' hidden'}" data-rdet="${i}"><td colspan="3">${atts.map(a => `${ord(a.n)} Attempt${a.n === 1 ? ' (Merit)' : ''}: <b>${esc(a.score)} / ${d.total}</b>`).join(' &nbsp;·&nbsp; ')}</td></tr>` : ''}`;
         }).join('')
       : '<tr><td colspan="3" style="text-align:center;color:var(--mute);padding:24px">No submitted tests yet.</td></tr>';
     if (rkFirst && list.length) {
